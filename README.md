@@ -1,45 +1,91 @@
-# Shift Counter
+# Simple Counter App
 
-A simple, mobile-friendly tap counter for keeping track of customer interactions during a retail shift. Tap to count engagements, demos, and sales as they happen, then use the totals to fill in your end-of-shift survey.
+Two mobile-friendly web pages for tracking things on your phone. Each page saves its data in your browser, with no sign-up, no server and no tracking.
 
-## Features
+| Page | Link | What it's for |
+|---|---|---|
+| **Wearables Demo Counter** | https://imran-ahmed377.github.io/simple_counter_app/ | Counting customer engagements, demos and sales during a retail shift |
+| **Workout Tracker** | https://imran-ahmed377.github.io/simple_counter_app/workout.html | Logging gym workouts, with every set's weight and reps, day by day |
 
-- Counters grouped into four sections: Engagements, Demos, In-store sales, and Ship-to-home/store sales
+The two pages save their data separately, so using one never changes the other.
+
+Tip: add either page to your home screen so it opens like an app.
+- **iPhone (Safari):** Share → Add to Home Screen
+- **Android (Chrome):** ⋮ menu → Add to Home screen
+
+---
+
+## Wearables Demo Counter
+
+**Link:** https://imran-ahmed377.github.io/simple_counter_app/ (file: `index.html`)
+
+A tap counter for keeping track of customer interactions during a retail shift. Tap to count engagements, demos and sales as they happen, then use the totals to fill in your end-of-shift survey.
+
+### Features
+
+- Counters grouped into five sections: Engagements, Demos, In-store sales, Ship-to-home/store sales, and Accessories
 - Large **+** buttons for quick one-handed tapping, plus **−** to correct mistakes
 - **Undo** button to reverse your last tap
 - Counts are saved in your browser, so closing the page or locking your phone won't lose them
 - Reminder to reset when you open the app on a new day
 - **Copy summary** button to copy all your numbers at once
 - Works in light and dark mode
-- No sign-up, no server, no tracking: everything stays on your device
 
-## How to use
+### How to use
 
-1. Open the site on your phone.
+1. Open the page on your phone.
 2. Tap **+** each time you have an interaction, demo, or sale.
 3. At the end of your shift, tap **Copy summary for survey** and use the numbers to fill in your survey.
 4. Tap **Reset all to 0** before starting your next shift.
 
-Tip: add the site to your home screen so it opens like an app.
-- **iPhone (Safari):** Share → Add to Home Screen
-- **Android (Chrome):** ⋮ menu → Add to Home screen
+---
+
+## Workout Tracker
+
+**Link:** https://imran-ahmed377.github.io/simple_counter_app/workout.html (file: `workout.html`)
+
+A workout log for the gym. Add exercises, log each set's weight and reps, and compare each set with what you lifted last time.
+
+### Features
+
+- **Week view:** a Monday–Sunday strip shows which days have a workout. Tap a day to see that day's exercises and weights, and use ‹ › to move between weeks.
+- **Exercise search:** a dropdown suggests common exercises, each with an equipment icon (barbell, dumbbell, machine, cable or bodyweight). You can also type any name that isn't listed, and it's saved for next time.
+- **Set-by-set logging:** set the weight and reps, then tap **Log set**. Each set gets its own row, which you can tap to edit or delete.
+- **Progress per set:** each set is shown next to the same set from last time, with ▲ when you beat it and ▼ when you did less.
+- **lbs / kg** switch for each exercise. Switching converts the numbers.
+- **Repeat last workout:** an empty day offers to copy the exercises from the same weekday last time, such as last Monday.
+- **Copy as text:** copy one day's workout, or the whole week, to paste into notes or a message.
+- Light and dark theme button. It follows your phone's setting until you choose one.
+- Undo after removing an exercise, deleting a set or clearing a workout.
+
+### How to use
+
+1. Open the page on your phone. It starts on today.
+2. Tap **Add exercise…** and pick from the list, or type a name and tap **Add "…"**.
+3. Set the weight with **+ / −** (or tap the number to type it) and set the reps.
+4. Tap **Log set** after each set.
+5. To look back, tap a day in the week strip, or use ‹ to go to an earlier week.
+
+---
 
 ## Deploying with GitHub Pages
 
-1. Upload `index.html` to this repository.
+1. Put `index.html` and `workout.html` in the root of this repository.
 2. Go to **Settings → Pages**.
 3. Under **Branch**, select `main` and `/ (root)`, then click **Save**.
-4. After a minute or two, the site will be live at:
-   `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`
+4. After a minute or two, the pages are live at:
+   - `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/` (counter)
+   - `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/workout.html` (workout tracker)
 
 ## Customizing
 
-All counter labels and survey questions are listed near the top of the `<script>` section in `index.html`, in the `SECTIONS` list. Edit the text there to rename, add, or remove counters.
+- **Counter:** all counter labels and survey questions are near the top of the `<script>` section in `index.html`, in the `SECTIONS` list. Edit the text there to rename, add, or remove counters.
+- **Workout Tracker:** the exercises the dropdown suggests are near the top of the `<script>` section in `workout.html`, in the `LIBRARY` list. Each entry has a `name` and a `type` (`barbell`, `dumbbell`, `machine`, `cable` or `bodyweight`), which sets its icon.
 
 ## Notes
 
-- Counts are stored in your browser's local storage, so use the same phone and browser for each shift.
-- Clearing your browser data will erase saved counts.
+- Both pages store data in your browser's local storage, so use the same phone and browser each time.
+- Clearing your browser data erases saved counts and workouts.
 
 ## License
 
