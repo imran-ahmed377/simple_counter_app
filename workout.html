@@ -519,6 +519,22 @@
       box-shadow: inset 0 0 0 1px var(--ink);
     }
 
+    /* Days that haven't come yet */
+    .day:disabled {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .day:disabled span,
+    .week-top .iconbtn:disabled svg {
+      opacity: 0.4;
+    }
+
+    .day:disabled,
+    .week-top .iconbtn:disabled {
+      cursor: default;
+    }
+
     .day[aria-pressed="true"] {
       background: var(--ink);
       border-color: var(--ink);
@@ -1731,13 +1747,13 @@
       <button class="btn danger" id="clear" type="button">Clear this workout</button>
     </div>
 
-    <p class="credit">Developed by Imran · Version 2.3</p>
+    <p class="credit">Developed by Imran · Version 2.4</p>
   </main>
 
   <main id="dashView" hidden>
     <div class="dash-head" id="dashHead">
       <h2>Your progress</h2>
-      <p>Weight, reps and sets for every exercise you’ve logged.</p>
+      <p id="dashRange"></p>
       <div class="cmp" id="cmp">
         <span id="cmpLabel">Compare with</span>
         <div class="seg" role="group" aria-labelledby="cmpLabel">
@@ -1748,8 +1764,8 @@
     <div id="exList"></div>
     <div class="empty" id="dashEmpty">
       <img class="logo" src="icons/reprise.svg" alt="" width="84" height="84">
-      <h2>Your growth shows up here</h2>
-      <p>Log your first set on the Workout tab. From the second workout on, each exercise gets its own chart.</p>
+      <h2 id="dashEmptyTitle"></h2>
+      <p id="dashEmptyText"></p>
     </div>
   </main>
 
@@ -1982,6 +1998,8 @@
     const ensureDay = d => state.days[d] || (state.days[d] = []);
     const countSets = d => itemsOf(d).reduce((a, it) => a + it.sets.length, 0);
     const weekDays = () => { const s = weekStart(view); return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(s, i)); };
+    // The days with a workout in the week being shown. Anything saved on a future day waits until that day comes.
+    const weekWorkouts = () => weekDays().filter(d => d <= today && itemsOf(d).length);
 
     // The most recent earlier day that has logged sets for this exercise.
     function findPrev(name, before) {
@@ -2011,7 +2029,7 @@
       const fmtShort = d => fmtDay(d, { month: "short", day: "numeric" });
       const range = `${fmtShort(days[0])} – ${fmtShort(days[6])}`;
       const isThisWeek = days[0] === weekStart(today);
-      const n = days.filter(d => itemsOf(d).length).length;
+      const done = weekWorkouts(), n = done.length;
       $("weekRange").textContent = isThisWeek ? "This week" : range;
       // Each piece stays on one line, so narrow screens wrap between them, not inside them.
       const parts = [isThisWeek ? range : "", n ? plural(n, "workout") : isThisWeek ? "" : "No workouts"].filter(Boolean);
@@ -2023,13 +2041,15 @@
         wc.appendChild(s);
       });
       $("todayBtn").hidden = view === today;
+      $("nextWeek").disabled = isThisWeek;
 
       const box = $("days");
       box.textContent = "";
       days.forEach(d => {
-        const has = itemsOf(d).length > 0;
+        const has = done.includes(d);
         const b = document.createElement("button");
         b.type = "button";
+        b.disabled = d > today;
         b.className = "day" + (d === today ? " today" : "") + (has ? " has" : "");
         b.setAttribute("aria-pressed", String(d === view));
         b.setAttribute("aria-label",
@@ -2043,6 +2063,7 @@
     }
 
     function selectDay(d) {
+      if (d > today) d = today;       // e.g. going forward a week from last Saturday
       if (d === view) return;
       view = d;
       editing.clear();
@@ -2259,13 +2280,10 @@
 
       $("empty").hidden = n > 0;
       if (!n) {
-        const wd = weekdayName(view);
-        $("emptyTitle").textContent = view === today ? "Ready to lift?"
-          : view < today ? `No workout on ${wd}` : `Plan ${wd}’s workout`;
+        $("emptyTitle").textContent = view === today ? "Ready to lift?" : `No workout on ${weekdayName(view)}`;
         $("emptyText").textContent = view === today
           ? "Search above or type any exercise name to add it to today’s workout."
-          : view < today ? "Add exercises above to log what you did that day."
-            : "Add exercises above, then log your sets on the day.";
+          : "Add exercises above to log what you did that day.";
         repeatSrc = repeatSource();
         $("repeat").hidden = !repeatSrc;
         if (repeatSrc) {
@@ -2278,8 +2296,7 @@
         }
       }
 
-      const weekHas = weekDays().some(d => itemsOf(d).length);
-      $("actions").hidden = !weekHas;
+      $("actions").hidden = !weekWorkouts().length;
       $("copy").hidden = $("clear").hidden = n === 0;
       renderWeek();
     }
@@ -2703,6 +2720,7 @@
     $("customForm").addEventListener("submit", () => choose({ create: true, name: customName.value }));
 
     // ---- Dashboard: heaviest set, total reps and number of sets per workout, for each exercise ----
+    const DASH_MONTHS = 2;            // how far back the dashboard goes; older workouts stay saved
     const onDash = () => location.hash === "#dashboard";
     let openEx = null;                // names (as keys) of the expanded exercises; null until first shown
     const charted = new Map();        // exercise key → the measure picked for its chart
@@ -2711,10 +2729,18 @@
     const measures = h => h.byReps ? ["reps", "sets"] : ["weight", "reps", "sets"];
     const unitFor = (h, m, n) => m === "weight" ? UNIT_LABEL[h.unit] : Math.abs(n) === 1 ? m.slice(0, -1) : m;
 
+    // The same date 2 months ago, or that month's last day if it's shorter (Apr 30 → Feb 28).
+    function dashStart() {
+      const dt = parseDay(today), day = dt.getDate();
+      dt.setMonth(dt.getMonth() - DASH_MONTHS);
+      if (dt.getDate() !== day) dt.setDate(0);
+      return dayStr(dt);
+    }
+
     function growthData() {
-      const map = new Map();
+      const map = new Map(), from = dashStart();
       const heavier = (a, b) => a.kg > b.kg + 1e-6 || (Math.abs(a.kg - b.kg) <= 1e-6 && a.reps > b.reps);
-      Object.keys(state.days).filter(d => d <= today).sort().forEach(d => {
+      Object.keys(state.days).filter(d => d >= from && d <= today).sort().forEach(d => {
         state.days[d].forEach(it => {
           const sets = it.sets.filter(s => s.reps > 0);
           if (!sets.length) return;
@@ -2785,7 +2811,7 @@
       const X = d => L + (dayNum(d) - t0) / span * (W - L - R);
       const Y = v => T + (b - v) / (b - a) * (H - T - B);
       const xy = h.points.map(p => [round1(X(p.d)), round1(Y(p.val[m]))]);
-      const dateOpts = span > 330 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric" };
+      const dateOpts = { month: "short", day: "numeric" };
       const dots = h.points.length <= 16 ? xy : xy.slice(-1);
 
       box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">
@@ -2840,9 +2866,7 @@
     function exerciseBody(h) {
       const body = document.createElement("div");
       body.className = "ex-body";
-      const thisYear = today.slice(0, 4);
-      const when = p => fmtDay(p.d, p.d.slice(0, 4) === thisYear
-        ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+      const when = p => fmtDay(p.d, { month: "short", day: "numeric" });
       if (h.points.length > 1) {
         const name = { weight: "Weight", reps: "Total reps", sets: "Sets" };
         const about = { weight: `Heaviest set, in ${UNIT_LABEL[h.unit]}`, reps: "Reps from all sets added up", sets: "Sets in each workout" };
@@ -2872,12 +2896,12 @@
           body.draw();
         }));
       } else {
-        body.innerHTML = `<p>One workout so far. Log this exercise on another day and its chart starts here.</p>`;
+        body.innerHTML = `<p>One workout in the last ${DASH_MONTHS} months. Log this exercise on another day and its chart starts here.</p>`;
       }
       const hist = document.createElement("details");
       hist.className = "hist";
       hist.open = h.points.length === 1;
-      hist.innerHTML = `<summary>All workouts${svg(P.chev, "chev")}</summary>
+      hist.innerHTML = `<summary>Workout history${svg(P.chev, "chev")}</summary>
         <table><thead><tr><th scope="col">Date</th><th scope="col">${h.byReps ? "Best set" : "Heaviest set"}</th><th scope="col">Reps</th><th scope="col">Sets</th></tr></thead>
         <tbody>${h.points.slice().reverse().map(p =>
         `<tr><th scope="row">${when(p)}</th><td>${setText(p.top, h.unit)}</td><td>${p.reps}</td><td>${p.sets}</td></tr>`).join("")}</tbody></table>`;
@@ -2888,8 +2912,16 @@
     function renderDash() {
       const data = growthData();
       $("sub").textContent = "Dashboard" + (data.length ? ` · ${plural(data.length, "exercise")}` : "");
+      $("dashRange").textContent = `Your last ${DASH_MONTHS} months of workouts, since ${fmtDay(dashStart(), { month: "short", day: "numeric" })}.`;
       $("dashEmpty").hidden = data.length > 0;
       $("dashHead").hidden = data.length === 0;
+      if (!data.length) {
+        const older = Object.keys(state.days).some(d => d < dashStart() && countSets(d));
+        $("dashEmptyTitle").textContent = older ? `Nothing in the last ${DASH_MONTHS} months` : "Your growth shows up here";
+        $("dashEmptyText").textContent = older
+          ? "Log a set on the Workout tab to start again. Your older workouts are still saved there."
+          : "Log your first set on the Workout tab. From the second workout on, each exercise gets its own chart.";
+      }
       if (!openEx && data.length) openEx = new Set([(data.find(h => h.points.length > 1) || data[0]).k]);
 
       $("cmp").hidden = !data.some(h => h.points.length > 1);
@@ -3001,7 +3033,7 @@
     });
 
     $("copyWeek").addEventListener("click", () => {
-      const days = weekDays().filter(d => itemsOf(d).length);
+      const days = weekWorkouts();
       if (!days.length) return;
       const all = weekDays();
       const lines = [`Week of ${fmtDay(all[0], { month: "short", day: "numeric" })} – ${fmtDay(all[6], { month: "short", day: "numeric", year: "numeric" })}`];
@@ -3068,11 +3100,18 @@
       if (document.hidden) return;
       const t = todayStr();
       if (t === today) return;
-      if (view === today) view = t;
+      if (view === today || view > t) view = t;
       today = t;
       editing.clear();
       renderCards();
     });
+    // If it's on screen at midnight, unlock the new day but stay on the workout being logged.
+    setInterval(() => {
+      const t = todayStr();
+      if (document.hidden || t <= today) return;
+      today = t;
+      renderMeta();
+    }, 20000);
   </script>
 </body>
 

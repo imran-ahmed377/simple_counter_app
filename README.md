@@ -50,13 +50,13 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 
 ### Features
 
-- **Week view:** a Monday–Sunday strip shows which days have a workout. Tap a day to see that day's exercises and weights, and use ‹ › to move between weeks.
+- **Week view:** a Monday–Sunday strip shows which days have a workout. Tap a day to see that day's exercises and weights, and use ‹ › to move between weeks. Days that haven't come yet can't be picked.
 - **Exercise search:** a dropdown suggests common exercises, each with an equipment icon (barbell, dumbbell, machine, cable or bodyweight).
 - **Custom exercises:** tap **+ Custom** and type any name. It's saved to your list for next time.
 - **Set-by-set logging:** set the weight and reps, then tap **Log set**. Each set gets its own row, which you can tap to edit or delete.
 - **Progress per set:** each set is shown next to the same set from last time, with ▲ when you beat it and ▼ when you did less.
 - **Notes:** add a note to any exercise, such as how it felt or your machine settings. Notes are saved with that day and included when you copy it.
-- **Dashboard:** every exercise you've logged shows how its weight (heaviest set), total reps and number of sets have changed, with a chart for each. Compare with last time or with your first workout. Exercises done without weight show reps and sets only.
+- **Dashboard:** covers your last 2 months of workouts. Each exercise shows how its weight (heaviest set), total reps and number of sets have changed, with a chart for each. Compare with last time or with your first workout in those 2 months. Exercises done without weight show reps and sets only. Older workouts stay saved in the week view.
 - **lbs / kg** switch for each exercise. Switching converts the numbers.
 - **Repeat last workout:** an empty day offers to copy the exercises from the same weekday last time, such as last Monday.
 - **Copy as text:** copy one day's workout, or the whole week, to paste into notes or a message.
@@ -87,7 +87,7 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 ## Customizing
 
 - **Counter:** all counter labels and survey questions are near the top of the `<script>` section in `index.html`, in the `SECTIONS` list. Edit the text there to rename, add, or remove counters.
-- **RepRise:** the exercises the dropdown suggests are near the top of the `<script>` section in `workout.html`, in the `LIBRARY` list. Each entry has a `name` and a `type` (`barbell`, `dumbbell`, `machine`, `cable` or `bodyweight`), which sets its icon.
+- **RepRise:** the exercises the dropdown suggests are near the top of the `<script>` section in `workout.html`, in the `LIBRARY` list. Each entry has a `name` and a `type` (`barbell`, `dumbbell`, `machine`, `cable` or `bodyweight`), which sets its icon. To change how far back the dashboard goes, edit `DASH_MONTHS` in the same file.
 
 ## Notes
 
