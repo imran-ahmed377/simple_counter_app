@@ -5,7 +5,7 @@ Two mobile-friendly web pages for tracking things on your phone. Each page saves
 | Page | Link | What it's for |
 |---|---|---|
 | **Wearables Demo Counter** | https://imran-ahmed377.github.io/simple_counter_app/ | Counting customer engagements, demos and sales during a retail shift |
-| **RepRise** | https://imran-ahmed377.github.io/simple_counter_app/workout.html | Logging gym workouts set by set, and seeing your weights grow |
+| **RepRise** | https://imran-ahmed377.github.io/simple_counter_app/workout.html | Logging gym workouts set by set, and seeing your weight, reps and sets go up |
 
 The two pages save their data separately, so using one never changes the other.
 
@@ -46,7 +46,7 @@ A tap counter for keeping track of customer interactions during a retail shift. 
 
 **Link:** https://imran-ahmed377.github.io/simple_counter_app/workout.html (file: `workout.html`)
 
-A workout log for the gym. Add exercises, log each set's weight and reps, compare each set with what you lifted last time, and watch your weights grow on the dashboard.
+A workout log for the gym. Add exercises, log each set's weight and reps, compare each set with what you lifted last time, and follow your progress on the dashboard.
 
 ### Features
 
@@ -56,7 +56,7 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 - **Set-by-set logging:** set the weight and reps, then tap **Log set**. Each set gets its own row, which you can tap to edit or delete.
 - **Progress per set:** each set is shown next to the same set from last time, with ▲ when you beat it and ▼ when you did less.
 - **Notes:** add a note to any exercise, such as how it felt or your machine settings. Notes are saved with that day and included when you copy it.
-- **Dashboard:** every exercise you've logged gets a chart of its heaviest set per workout, with your first, latest and best weights. Exercises done without weight are charted by reps.
+- **Dashboard:** every exercise you've logged shows how its weight (heaviest set), total reps and number of sets have changed, with a chart for each. Compare with last time or with your first workout. Exercises done without weight show reps and sets only.
 - **lbs / kg** switch for each exercise. Switching converts the numbers.
 - **Repeat last workout:** an empty day offers to copy the exercises from the same weekday last time, such as last Monday.
 - **Copy as text:** copy one day's workout, or the whole week, to paste into notes or a message.
@@ -71,7 +71,7 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 4. Tap **Log set** after each set.
 5. Tap **Add note** under an exercise to write something down.
 6. To look back, tap a day in the week strip, or use ‹ to go to an earlier week.
-7. Open the **Dashboard** tab and tap an exercise to see its chart. Tap a point to see that day's set.
+7. Open the **Dashboard** tab and tap an exercise to see its chart. Tap **Weight**, **Total reps** or **Sets** to switch the chart, and tap a point to see that day's number.
 
 ---
 

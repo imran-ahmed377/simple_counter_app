@@ -1135,6 +1135,22 @@
       color: var(--muted);
     }
 
+    .cmp {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .cmp .seg button {
+      min-height: 38px;
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
     .ex {
       margin-bottom: 10px;
       background: var(--surface);
@@ -1148,8 +1164,9 @@
       min-height: 66px;
       padding: 12px 14px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 6px 12px;
       border: 0;
       border-radius: 18px;
       background: transparent;
@@ -1169,8 +1186,7 @@
       overflow-wrap: anywhere;
     }
 
-    .ex-name small,
-    .ex-now small {
+    .ex-name small {
       display: block;
       margin-top: 2px;
       font-size: 13px;
@@ -1184,7 +1200,8 @@
       overflow: visible;
     }
 
-    .ex-row[aria-expanded="true"] .spark {
+    .ex-row[aria-expanded="true"] .spark,
+    .ex-row[aria-expanded="true"] .chgs {
       display: none;
     }
 
@@ -1200,14 +1217,30 @@
       line-height: 1.2;
     }
 
-    .ex-now small {
+    /* What changed: increases in full ink, drops and "no change" quieter. */
+    .chgs {
+      flex-basis: 100%;
+      padding-left: 50px;
       display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 2px;
+      flex-wrap: wrap;
+      gap: 2px 14px;
     }
 
-    .ex-now .tr {
+    .chg {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 14px;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+
+    .chg.up {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chg .tr {
       width: 12px;
       height: 12px;
     }
@@ -1231,43 +1264,57 @@
 
     .ex-body>p {
       margin: 0 0 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 12px;
       font-size: 14px;
       color: var(--muted);
     }
 
+    /* Weight / reps / sets: each shows its change, and tapping one charts it. */
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       gap: 8px;
       margin: 0 0 14px;
     }
 
-    .stats div {
+    .stats button {
       padding: 10px 12px;
+      border: 0;
       border-radius: 12px;
       background: var(--surface-2);
+      text-align: left;
     }
 
-    .stats dt,
-    .stats .when {
+    .stats .k {
+      display: block;
       font-size: 13px;
       color: var(--muted);
     }
 
-    .stats dd {
-      margin: 0;
-    }
-
     .stats .v {
+      display: block;
       font-size: 19px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.3;
       white-space: nowrap;
     }
 
     .stats .v small {
       font-size: 13px;
       font-weight: 600;
+    }
+
+    .stats button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .stats button[aria-pressed="true"] :is(.k, .chg, .tr) {
+      color: inherit;
     }
 
     .chart {
@@ -1392,8 +1439,7 @@
       color: var(--muted);
     }
 
-    .hist td:last-child,
-    .hist th:last-child {
+    .hist :is(td, th):nth-child(n + 3) {
       text-align: right;
     }
 
@@ -1591,8 +1637,8 @@
         gap: 6px;
       }
 
-      .stats div {
-        padding: 9px;
+      .stats button {
+        padding: 9px 8px;
       }
 
       .stats .v {
@@ -1685,13 +1731,19 @@
       <button class="btn danger" id="clear" type="button">Clear this workout</button>
     </div>
 
-    <p class="credit">Developed by Imran · Version 2.2</p>
+    <p class="credit">Developed by Imran · Version 2.3</p>
   </main>
 
   <main id="dashView" hidden>
     <div class="dash-head" id="dashHead">
-      <h2>Weight growth</h2>
-      <p>Your heaviest set from each workout, for every exercise you’ve logged.</p>
+      <h2>Your progress</h2>
+      <p>Weight, reps and sets for every exercise you’ve logged.</p>
+      <div class="cmp" id="cmp">
+        <span id="cmpLabel">Compare with</span>
+        <div class="seg" role="group" aria-labelledby="cmpLabel">
+          <button type="button" data-cmp="last">Last time</button><button type="button" data-cmp="first">First workout</button>
+        </div>
+      </div>
     </div>
     <div id="exList"></div>
     <div class="empty" id="dashEmpty">
@@ -1884,7 +1936,7 @@
     let prevCache = new Map();        // exercise id → the same exercise from an earlier day
 
     function blank() {
-      return { unit: "lb", days: {}, custom: [] };
+      return { unit: "lb", cmp: "last", days: {}, custom: [] };
     }
     function cleanSet(s) {
       return { kg: num(s && s.kg, MAX.weight), reps: Math.round(num(s && s.reps, MAX.reps)) };
@@ -1907,6 +1959,7 @@
         const saved = JSON.parse(localStorage.getItem(KEY) || "null");
         if (saved && typeof saved === "object") {
           if (saved.unit === "kg") s.unit = "kg";
+          if (saved.cmp === "first") s.cmp = "first";   // what the dashboard compares with
           if (Array.isArray(saved.custom)) {
             s.custom = saved.custom.filter(n => typeof n === "string" && norm(n)).map(norm);
           }
@@ -2649,9 +2702,14 @@
     dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });  // tap outside
     $("customForm").addEventListener("submit", () => choose({ create: true, name: customName.value }));
 
-    // ---- Dashboard: heaviest set per workout, for each exercise ----
+    // ---- Dashboard: heaviest set, total reps and number of sets per workout, for each exercise ----
     const onDash = () => location.hash === "#dashboard";
     let openEx = null;                // names (as keys) of the expanded exercises; null until first shown
+    const charted = new Map();        // exercise key → the measure picked for its chart
+
+    // Exercises never done with weight have no weight measure.
+    const measures = h => h.byReps ? ["reps", "sets"] : ["weight", "reps", "sets"];
+    const unitFor = (h, m, n) => m === "weight" ? UNIT_LABEL[h.unit] : Math.abs(n) === 1 ? m.slice(0, -1) : m;
 
     function growthData() {
       const map = new Map();
@@ -2661,6 +2719,7 @@
           const sets = it.sets.filter(s => s.reps > 0);
           if (!sets.length) return;
           const top = sets.reduce((a, s) => heavier(s, a) ? s : a);
+          const reps = sets.reduce((a, s) => a + s.reps, 0);
           const k = keyOf(it.name);
           if (!map.has(k)) map.set(k, { k, points: [] });
           const h = map.get(k);
@@ -2668,22 +2727,23 @@
           const last = h.points[h.points.length - 1];
           if (last && last.d === d) {
             last.sets += sets.length;
+            last.reps += reps;
             if (heavier(top, last.top)) last.top = top;
           } else {
-            h.points.push({ d, top, sets: sets.length });
+            h.points.push({ d, top, reps, sets: sets.length });
           }
         });
       });
       const out = [...map.values()];
       out.forEach(h => {
-        // Exercises never done with weight are charted by reps instead.
         h.byReps = h.points.every(p => p.top.kg <= 0);
-        h.label = h.byReps ? "reps" : UNIT_LABEL[h.unit];
-        h.points.forEach(p => { p.v = h.byReps ? p.top.reps : round1(toDisp(p.top.kg, h.unit)); });
+        h.points.forEach(p => { p.val = { weight: round1(toDisp(p.top.kg, h.unit)), reps: p.reps, sets: p.sets }; });
+        const n = h.points.length;
         h.first = h.points[0];
-        h.now = h.points[h.points.length - 1];
-        h.best = h.points.reduce((a, p) => p.v > a.v ? p : a);
-        h.diff = round1(h.now.v - h.first.v);
+        h.now = h.points[n - 1];
+        h.base = state.cmp === "first" ? h.first : h.points[Math.max(0, n - 2)];
+        h.main = measures(h)[0];
+        h.diff = m => round1(h.now.val[m] - h.base.val[m]);
       });
       return out.sort((a, b) => a.now.d < b.now.d ? 1 : a.now.d > b.now.d ? -1 : 0);
     }
@@ -2694,10 +2754,10 @@
     function sparkline(h) {
       const W = 56, H = 28, p = 4;
       const t0 = dayNum(h.first.d), t1 = dayNum(h.now.d);
-      const vs = h.points.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs);
+      const vs = h.points.map(x => x.val[h.main]), lo = Math.min(...vs), hi = Math.max(...vs);
       const xy = h.points.map(x => [
         p + (dayNum(x.d) - t0) / (t1 - t0) * (W - 2 * p),
-        hi === lo ? H / 2 : H - p - (x.v - lo) / (hi - lo) * (H - 2 * p)
+        hi === lo ? H / 2 : H - p - (x.val[h.main] - lo) / (hi - lo) * (H - 2 * p)
       ].map(round1));
       const end = xy[xy.length - 1];
       return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M${xy.map(a => a.join(" ")).join("L")}"/><circle cx="${end[0]}" cy="${end[1]}" r="3.5"/></svg>`;
@@ -2716,14 +2776,15 @@
       return { a, b, ticks };
     }
 
-    function drawChart(box, h) {
+    function drawChart(box, h, m) {
       const W = Math.max(220, box.clientWidth), H = 176;
-      const { a, b, ticks } = niceScale(Math.min(...h.points.map(p => p.v)), Math.max(...h.points.map(p => p.v)), h.byReps);
+      const vs = h.points.map(p => p.val[m]);
+      const { a, b, ticks } = niceScale(Math.min(...vs), Math.max(...vs), m !== "weight");
       const L = Math.max(...ticks.map(t => fmt(t).length)) * 7 + 12, R = 8, T = 20, B = 26;
       const t0 = dayNum(h.first.d), span = dayNum(h.now.d) - t0;
       const X = d => L + (dayNum(d) - t0) / span * (W - L - R);
       const Y = v => T + (b - v) / (b - a) * (H - T - B);
-      const xy = h.points.map(p => [round1(X(p.d)), round1(Y(p.v))]);
+      const xy = h.points.map(p => [round1(X(p.d)), round1(Y(p.val[m]))]);
       const dateOpts = span > 330 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric" };
       const dots = h.points.length <= 16 ? xy : xy.slice(-1);
 
@@ -2749,13 +2810,13 @@
         const p = h.points[i], [x, y] = xy[i];
         cross.setAttribute("x1", x); cross.setAttribute("x2", x);
         sel.setAttribute("cx", x); sel.setAttribute("cy", y);
-        tip.querySelector("strong").textContent = setText(p.top, h.unit);
+        tip.querySelector("strong").textContent = m === "weight" ? setText(p.top, h.unit) : `${p.val[m]} ${unitFor(h, m, p.val[m])}`;
         tip.querySelector("span").textContent = fmtDay(p.d, SHORT);
         tip.style.left = Math.min(Math.max(x - tip.offsetWidth / 2, 0), W - tip.offsetWidth) + "px";
       };
       const nearest = e => {
         const px = e.clientX - box.getBoundingClientRect().left;
-        show(xy.reduce((m, p, i) => Math.abs(p[0] - px) < Math.abs(xy[m][0] - px) ? i : m, 0));
+        show(xy.reduce((near, p, i) => Math.abs(p[0] - px) < Math.abs(xy[near][0] - px) ? i : near, 0));
       };
       box.onpointerdown = box.onpointermove = nearest;
       box.onpointerleave = e => { if (e.pointerType === "mouse") show(-1); };  // a tapped value stays up
@@ -2769,21 +2830,47 @@
       };
     }
 
+    // "▲ +2 reps", "▼ −5 lbs" or "No change".
+    function changeHTML(h, m, withUnit) {
+      const d = h.diff(m);
+      if (!d) return `<span class="chg">No change</span>`;
+      return `<span class="chg ${d > 0 ? "up" : "down"}">${svg(d > 0 ? P.up : P.down, "tr")}${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}${withUnit ? " " + unitFor(h, m, d) : ""}</span>`;
+    }
+
     function exerciseBody(h) {
       const body = document.createElement("div");
       body.className = "ex-body";
-      const val = p => `${fmt(p.v)} <small>${h.label}</small>`;
-      const when = p => fmtDay(p.d, { month: "short", day: "numeric" });
+      const thisYear = today.slice(0, 4);
+      const when = p => fmtDay(p.d, p.d.slice(0, 4) === thisYear
+        ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
       if (h.points.length > 1) {
+        const name = { weight: "Weight", reps: "Total reps", sets: "Sets" };
+        const about = { weight: `Heaviest set, in ${UNIT_LABEL[h.unit]}`, reps: "Reps from all sets added up", sets: "Sets in each workout" };
         body.innerHTML = `
-          <dl class="stats">
-            ${[["First", h.first], ["Latest", h.now], ["Best", h.best]].map(([t, p]) =>
-          `<div><dt>${t}</dt><dd class="v">${val(p)}</dd><dd class="when">${when(p)}</dd></div>`).join("")}
-          </dl>
-          <p>${h.byReps ? "Most reps in one set" : `Heaviest set, in ${h.label}`}</p>
+          <div class="stats" role="group" aria-label="Choose what the chart shows">
+            ${measures(h).map(m => `<button type="button" data-m="${m}">
+              <span class="k">${name[m]}</span>
+              <span class="v">${fmt(h.now.val[m])}${m === "weight" ? ` <small>${UNIT_LABEL[h.unit]}</small>` : ""}</span>
+              ${changeHTML(h, m, false)}</button>`).join("")}
+          </div>
+          <p><span class="about"></span><span class="best"></span></p>
           <div class="chart" tabindex="0" role="group"></div>`;
-        body.querySelector(".chart").setAttribute("aria-label",
-          `${h.name}: ${fmt(h.first.v)} to ${fmt(h.now.v)} ${h.label} over ${h.points.length} workouts. Use the arrow keys to read each one.`);
+        const chart = body.querySelector(".chart");
+        body.draw = () => {
+          // Until one is picked, chart the first measure that has changed, so progress isn't hidden behind a flat line.
+          const m = charted.get(h.k) ||
+            measures(h).find(x => h.points.some(p => p.val[x] !== h.first.val[x])) || h.main;
+          const best = h.points.reduce((a, p) => p.val[m] > a.val[m] ? p : a);
+          body.querySelectorAll(".stats button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+          body.querySelector(".about").textContent = about[m];
+          body.querySelector(".best").textContent = `Best ${fmt(best.val[m])} on ${when(best)}`;
+          chart.setAttribute("aria-label", `${h.name}, ${name[m].toLowerCase()}: ${fmt(h.first.val[m])} to ${fmt(h.now.val[m])} over ${h.points.length} workouts. Use the arrow keys to read each one.`);
+          drawChart(chart, h, m);
+        };
+        body.querySelectorAll(".stats button").forEach(b => b.addEventListener("click", () => {
+          charted.set(h.k, b.dataset.m);
+          body.draw();
+        }));
       } else {
         body.innerHTML = `<p>One workout so far. Log this exercise on another day and its chart starts here.</p>`;
       }
@@ -2791,9 +2878,9 @@
       hist.className = "hist";
       hist.open = h.points.length === 1;
       hist.innerHTML = `<summary>All workouts${svg(P.chev, "chev")}</summary>
-        <table><thead><tr><th scope="col">Date</th><th scope="col">${h.byReps ? "Most reps" : "Heaviest set"}</th><th scope="col">Sets</th></tr></thead>
+        <table><thead><tr><th scope="col">Date</th><th scope="col">${h.byReps ? "Best set" : "Heaviest set"}</th><th scope="col">Reps</th><th scope="col">Sets</th></tr></thead>
         <tbody>${h.points.slice().reverse().map(p =>
-        `<tr><th scope="row">${fmtDay(p.d, { month: "short", day: "numeric", year: "numeric" })}</th><td>${setText(p.top, h.unit)}</td><td>${p.sets}</td></tr>`).join("")}</tbody></table>`;
+        `<tr><th scope="row">${when(p)}</th><td>${setText(p.top, h.unit)}</td><td>${p.reps}</td><td>${p.sets}</td></tr>`).join("")}</tbody></table>`;
       body.appendChild(hist);
       return body;
     }
@@ -2805,10 +2892,14 @@
       $("dashHead").hidden = data.length === 0;
       if (!openEx && data.length) openEx = new Set([(data.find(h => h.points.length > 1) || data[0]).k]);
 
+      $("cmp").hidden = !data.some(h => h.points.length > 1);
+      $("cmp").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cmp === state.cmp)));
+
       const box = $("exList");
       box.textContent = "";
       data.forEach(h => {
         const many = h.points.length > 1;
+        const changed = measures(h).filter(m => h.diff(m));
         const el = document.createElement("section");
         el.className = "ex";
         el.innerHTML = `
@@ -2816,10 +2907,10 @@
             <span class="ico sm">${svg(TYPES[h.type].icon)}</span>
             <span class="ex-name"><strong></strong><small>${plural(h.points.length, "workout")}</small></span>
             ${many ? sparkline(h) : ""}
-            <span class="ex-now"><strong>${fmt(h.now.v)} ${h.label}</strong>${many
-            ? `<small>${h.diff ? svg(h.diff > 0 ? P.up : P.down, "tr " + (h.diff > 0 ? "up" : "down")) : ""}${h.diff
-              ? `${h.diff > 0 ? "+" : "−"}${fmt(Math.abs(h.diff))} ${h.label}` : "No change"}</small>` : ""}</span>
+            <span class="ex-now"><strong>${fmt(h.now.val[h.main])} ${unitFor(h, h.main, h.now.val[h.main])}</strong></span>
             ${svg(P.chev, "chev")}
+            ${many ? `<span class="chgs">${changed.length ? changed.map(m => changeHTML(h, m, true)).join("")
+            : `<span class="chg">Same as ${state.cmp === "first" ? "your first workout" : "last time"}</span>`}</span>` : ""}
           </button>`;
         el.querySelector("strong").textContent = h.name;
         const row = el.querySelector(".ex-row");
@@ -2828,9 +2919,9 @@
           const old = el.querySelector(".ex-body");
           if (old) old.remove();
           if (!open) return;
-          el.appendChild(exerciseBody(h));
-          const c = el.querySelector(".chart");
-          if (c) drawChart(c, h);
+          const body = exerciseBody(h);
+          el.appendChild(body);
+          if (body.draw) body.draw();     // the chart needs its width, so only once it's on the page
         };
         row.addEventListener("click", () => {
           const open = !openEx.has(h.k);
@@ -2841,6 +2932,12 @@
         setOpen(openEx.has(h.k));
       });
     }
+
+    $("cmp").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      state.cmp = b.dataset.cmp;
+      save();
+      renderDash();
+    }));
 
     // ---- Tabs: #workout and #dashboard, so the phone's back button works ----
     $("tabLog").innerHTML = `${svg(P.dumbbell)}<span>Workout</span>`;
