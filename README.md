@@ -51,8 +51,9 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 ### Features
 
 - **Week view:** a Monday–Sunday strip shows which days have a workout. Tap a day to see that day's exercises and weights, and use ‹ › to move between weeks. Days that haven't come yet can't be picked.
-- **Exercise search:** a dropdown suggests common exercises, each with an equipment icon (barbell, dumbbell, machine, cable or bodyweight).
+- **Exercise search:** a dropdown suggests about 85 common exercises, grouped by equipment (barbell, dumbbell, machine, cable or bodyweight) and listed A–Z. Search finds them however you type them, such as "pull ups" or "bicep curl".
 - **Custom exercises:** tap **+ Custom** and type any name. It's saved to your list for next time.
+- **Edit, move or remove:** tap **⋯** on an exercise to edit its name, move it up or down the list, or remove it. A new name can apply to that day only, or to every day you logged the exercise, which keeps its history together.
 - **Set-by-set logging:** set the weight and reps, then tap **Log set**. Each set gets its own row, which you can tap to edit or delete.
 - **Progress per set:** each set is shown next to the same set from last time, with ▲ when you beat it and ▼ when you did less.
 - **Notes:** add a note to any exercise, such as how it felt or your machine settings. Notes are saved with that day and included when you copy it.
@@ -61,7 +62,7 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 - **Repeat last workout:** an empty day offers to copy the exercises from the same weekday last time, such as last Monday.
 - **Copy as text:** copy one day's workout, or the whole week, to paste into notes or a message.
 - Light and dark theme button. It follows your phone's setting until you choose one.
-- Undo after removing an exercise, deleting a set or clearing a workout.
+- Undo after renaming or removing an exercise, deleting a set or clearing a workout.
 
 ### How to use
 
@@ -69,7 +70,7 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 2. Tap **Add exercise…** and pick from the list, or tap **+ Custom** and type your own.
 3. Set the weight with **+ / −** (or tap the number to type it) and set the reps.
 4. Tap **Log set** after each set.
-5. Tap **Add note** under an exercise to write something down.
+5. Tap **Add note** under an exercise to write something down, or tap **⋯** to rename it or change its place in the list.
 6. To look back, tap a day in the week strip, or use ‹ to go to an earlier week.
 7. Open the **Dashboard** tab and tap an exercise to see its chart. Tap **Weight**, **Total reps** or **Sets** to switch the chart, and tap a point to see that day's number.
 

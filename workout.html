@@ -671,12 +671,12 @@
       display: none;
     }
 
-    .rm {
+    .more {
       margin: -6px -6px 0 0;
       align-self: flex-start;
     }
 
-    .rm svg {
+    .more svg {
       width: 20px;
       height: 20px;
     }
@@ -1139,6 +1139,89 @@
     .btn:disabled {
       opacity: 0.4;
       cursor: default;
+    }
+
+    .dlg .chk {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0 0;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .dlg .chk input {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--ink);
+    }
+
+    /* Exercise menu: a sheet at the bottom of the screen, within thumb reach */
+    .dlg.sheet {
+      margin: auto auto calc(12px + env(safe-area-inset-bottom, 0px));
+      padding: 18px 12px 12px;
+    }
+
+    .sheet h2,
+    .sheet p {
+      padding: 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .sheet p {
+      margin-top: 2px;
+    }
+
+    .mlist {
+      display: grid;
+      margin: 10px 0;
+    }
+
+    .mi {
+      height: 52px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      font-size: 17px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .mi svg {
+      flex: none;
+      width: 22px;
+      height: 22px;
+    }
+
+    .mi:active {
+      background: var(--bg);
+    }
+
+    @media (hover: hover) {
+      .mi:hover {
+        background: var(--bg);
+      }
+    }
+
+    .mi:disabled {
+      opacity: 0.35;
+      background: transparent;
+      cursor: default;
+    }
+
+    .mi.danger {
+      color: var(--danger);
+    }
+
+    .sheet .btn {
+      width: 100%;
     }
 
     /* ---------- Dashboard ---------- */
@@ -1747,7 +1830,7 @@
       <button class="btn danger" id="clear" type="button">Clear this workout</button>
     </div>
 
-    <p class="credit">Developed by Imran · Version 2.4</p>
+    <p class="credit">Developed by Imran · Version 2.5</p>
   </main>
 
   <main id="dashView" hidden>
@@ -1790,6 +1873,32 @@
     </form>
   </dialog>
 
+  <dialog class="dlg sheet" id="exDlg" aria-labelledby="exName">
+    <h2 id="exName"></h2>
+    <p id="exPos"></p>
+    <div class="mlist">
+      <button class="mi" id="exRename" type="button"></button>
+      <button class="mi" id="exUp" type="button"></button>
+      <button class="mi" id="exDown" type="button"></button>
+      <button class="mi danger" id="exRemove" type="button"></button>
+    </div>
+    <button class="btn" id="exCancel" type="button">Cancel</button>
+  </dialog>
+
+  <dialog class="dlg" id="renameDlg" aria-labelledby="renameTitle">
+    <form method="dialog" id="renameForm">
+      <h2 id="renameTitle">Edit name</h2>
+      <label for="renameName">Name</label>
+      <input id="renameName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+      <label class="chk" id="renameAllRow"><input type="checkbox" id="renameAll"><span id="renameAllText"></span></label>
+      <p id="renameHint">Tick this to fix a name everywhere. Leave it off to change only this day.</p>
+      <div class="btns">
+        <button class="btn" id="renameCancel" type="button">Cancel</button>
+        <button class="btn primary" id="renameSave" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button id="toastAct" type="button" hidden></button>
@@ -1810,6 +1919,14 @@
       { name: "Barbell Row", type: "barbell" },
       { name: "Hip Thrust", type: "barbell" },
       { name: "Barbell Curl", type: "barbell" },
+      { name: "Squat", type: "barbell" },
+      { name: "Decline Bench Press", type: "barbell" },
+      { name: "Sumo Deadlift", type: "barbell" },
+      { name: "Good Morning", type: "barbell" },
+      { name: "T-Bar Row", type: "barbell" },
+      { name: "Upright Row", type: "barbell" },
+      { name: "Preacher Curl", type: "barbell" },
+      { name: "Skull Crusher", type: "barbell" },
 
       { name: "Dumbbell Bench Press", type: "dumbbell" },
       { name: "Incline Dumbbell Press", type: "dumbbell" },
@@ -1823,6 +1940,16 @@
       { name: "Goblet Squat", type: "dumbbell" },
       { name: "Dumbbell Lunge", type: "dumbbell" },
       { name: "Bulgarian Split Squat", type: "dumbbell" },
+      { name: "Flat Dumbbell Chest Press", type: "dumbbell" },
+      { name: "Incline Dumbbell Chest Press", type: "dumbbell" },
+      { name: "Shoulder Press", type: "dumbbell" },
+      { name: "Arnold Press", type: "dumbbell" },
+      { name: "Biceps Curl", type: "dumbbell" },
+      { name: "Concentration Curl", type: "dumbbell" },
+      { name: "Forearm Curl", type: "dumbbell" },
+      { name: "Triceps Kickback", type: "dumbbell" },
+      { name: "Shrug", type: "dumbbell" },
+      { name: "Step-up", type: "dumbbell" },
 
       { name: "Leg Press", type: "machine" },
       { name: "Hack Squat", type: "machine" },
@@ -1833,6 +1960,15 @@
       { name: "Shoulder Press Machine", type: "machine" },
       { name: "Pec Deck", type: "machine" },
       { name: "Smith Machine Squat", type: "machine" },
+      { name: "Pec Fly", type: "machine" },
+      { name: "Rear Delt Fly", type: "machine" },
+      { name: "Seated Row", type: "machine" },
+      { name: "Triceps Press", type: "machine" },
+      { name: "Triceps Extension", type: "machine" },
+      { name: "Assisted Pull-up", type: "machine" },
+      { name: "Seated Calf Raise", type: "machine" },
+      { name: "Hip Abduction", type: "machine" },
+      { name: "Hip Adduction", type: "machine" },
 
       { name: "Lat Pulldown", type: "cable" },
       { name: "Seated Cable Row", type: "cable" },
@@ -1841,13 +1977,26 @@
       { name: "Face Pull", type: "cable" },
       { name: "Cable Lateral Raise", type: "cable" },
       { name: "Cable Crunch", type: "cable" },
+      { name: "Close-Grip Pulldown", type: "cable" },
+      { name: "Straight-Arm Pulldown", type: "cable" },
+      { name: "Cable Curl", type: "cable" },
+      { name: "Glute Kickback", type: "cable" },
+      { name: "Woodchopper", type: "cable" },
 
       { name: "Pull-up", type: "bodyweight" },
       { name: "Chin-up", type: "bodyweight" },
       { name: "Push-up", type: "bodyweight" },
       { name: "Dip", type: "bodyweight" },
       { name: "Hanging Leg Raise", type: "bodyweight" },
-      { name: "Sit-up", type: "bodyweight" }
+      { name: "Sit-up", type: "bodyweight" },
+      { name: "Bodyweight Pull-up", type: "bodyweight" },
+      { name: "Incline Crunch", type: "bodyweight" },
+      { name: "Crunch", type: "bodyweight" },
+      { name: "Lying Leg Raise", type: "bodyweight" },
+      { name: "45° Back Extension", type: "bodyweight" },
+      { name: "Plank", type: "bodyweight" },
+      { name: "Russian Twist", type: "bodyweight" },
+      { name: "Ab Wheel Rollout", type: "bodyweight" }
     ];
 
     // ---- Icons (simple line drawings, 24×24) ----
@@ -1872,6 +2021,9 @@
       chart: '<path d="M3 20.5h18"/><path d="m4 15.5 5-5 4 3.5 7-8"/><path d="M15.5 6H20v4.5"/>',
       sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1.5v2M12 20.5v2M4.6 4.6 6 6M18 18l1.4 1.4M1.5 12h2M20.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
       moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      more: '<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
+      moveUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+      moveDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
       copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
     };
     const svg = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -2095,7 +2247,7 @@
         <div class="head">
           <span class="ico">${svg(TYPES[it.type].icon)}</span>
           <div class="title"><h3></h3><p class="prev"></p></div>
-          <button type="button" class="iconbtn rm">${svg(P.x)}</button>
+          <button type="button" class="iconbtn more" aria-haspopup="dialog">${svg(P.more)}</button>
         </div>
         <div class="sets"></div>
         <div class="editor">
@@ -2118,7 +2270,7 @@
 
       // Names are user text, so they only ever go in via textContent / attributes.
       el.querySelector("h3").textContent = it.name;
-      el.querySelector(".rm").setAttribute("aria-label", `Remove ${it.name}`);
+      el.querySelector(".more").setAttribute("aria-label", `Edit, move or remove ${it.name}`);
       el.querySelector(".seg").setAttribute("aria-label", `Weight unit for ${it.name}`);
 
       el.querySelectorAll(".step").forEach(b => {
@@ -2135,7 +2287,7 @@
       });
       el.querySelectorAll(".seg button").forEach(b =>
         b.addEventListener("click", () => setUnit(it, b.dataset.u)));
-      el.querySelector(".rm").addEventListener("click", () => removeItem(it));
+      el.querySelector(".more").addEventListener("click", () => openExMenu(it));
       el.querySelector(".log").addEventListener("click", () => logSet(it));
       el.querySelector(".sets").addEventListener("click", e => {
         const del = e.target.closest(".sdel");
@@ -2451,6 +2603,108 @@
       });
     }
 
+    // ---- Exercise menu: edit name, move up or down, remove ----
+    const exDlg = $("exDlg");
+    let exItem = null;
+    $("exRename").innerHTML = `${svg(P.note)}<span>Edit name</span>`;
+    $("exUp").innerHTML = `${svg(P.moveUp)}<span>Move up</span>`;
+    $("exDown").innerHTML = `${svg(P.moveDown)}<span>Move down</span>`;
+    $("exRemove").innerHTML = `${svg(P.x)}<span>Remove exercise</span>`;
+
+    function openExMenu(it) {
+      const list = itemsOf(view), i = list.indexOf(it);
+      if (i < 0) return;
+      exItem = it;
+      $("exName").textContent = it.name;
+      $("exPos").textContent = `Exercise ${i + 1} of ${list.length}`;
+      $("exPos").hidden = $("exUp").hidden = $("exDown").hidden = list.length < 2;
+      $("exUp").disabled = i === 0;
+      $("exDown").disabled = i === list.length - 1;
+      exDlg.showModal();
+    }
+    const fromMenu = fn => () => {
+      const it = exItem;
+      exDlg.close();
+      if (it) fn(it);
+    };
+    $("exRename").addEventListener("click", fromMenu(openRename));
+    $("exUp").addEventListener("click", fromMenu(it => moveItem(it, -1)));
+    $("exDown").addEventListener("click", fromMenu(it => moveItem(it, 1)));
+    $("exRemove").addEventListener("click", fromMenu(removeItem));
+    $("exCancel").addEventListener("click", () => exDlg.close());
+
+    function moveItem(it, dir) {
+      const list = itemsOf(view), i = list.indexOf(it), j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      save();
+      renderCards();
+      const el = cardEls.get(it.id);
+      el.classList.add("new");
+      el.querySelector(".more").focus({ preventScroll: true });
+      el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "nearest" });
+    }
+
+    // ---- Edit name: this day only, or every day it was logged ----
+    const renameDlg = $("renameDlg"), renameName = $("renameName");
+    let renaming = null;
+
+    function openRename(it) {
+      renaming = it;
+      const k = keyOf(it.name);
+      const others = Object.keys(state.days).filter(d => d !== view && state.days[d].some(x => keyOf(x.name) === k)).length;
+      renameName.value = it.name;
+      $("renameSave").disabled = false;
+      $("renameAll").checked = false;
+      $("renameAllRow").hidden = $("renameHint").hidden = !others;
+      $("renameAllText").textContent = `Also rename it on ${plural(others, "other day")}`;
+      renameDlg.showModal();
+      renameName.focus();
+      renameName.select();
+    }
+    renameName.addEventListener("input", () => { $("renameSave").disabled = !norm(renameName.value); });
+    $("renameCancel").addEventListener("click", () => renameDlg.close());
+    $("renameForm").addEventListener("submit", () => {
+      if (renaming) renameItem(renaming, renameName.value, $("renameAll").checked);
+    });
+
+    function renameItem(it, raw, everywhere) {
+      let name = norm(raw);
+      if (!name) return;
+      const k = keyOf(name), oldK = keyOf(it.name);
+      // A listed exercise keeps its usual spelling and icon. Otherwise use the icon it was logged with before, or a guess.
+      const lib = LIBRARY.find(e => keyOf(e.name) === k);
+      const logged = Object.keys(state.days).sort().reverse()
+        .map(d => state.days[d].find(x => x !== it && keyOf(x.name) === k)).find(Boolean);
+      const guess = guessType(name);
+      if (lib) name = lib.name;
+      const type = lib ? lib.type : logged ? logged.type : guess !== "custom" ? guess : it.type;
+
+      const targets = everywhere ? Object.values(state.days).flat().filter(x => keyOf(x.name) === oldK) : [it];
+      if (targets.every(x => x.name === name && x.type === type)) return;
+      const before = targets.map(x => [x, x.name, x.type]), custom = state.custom.slice();
+      targets.forEach(x => { x.name = name; x.type = type; });
+
+      // Keep the new name in "Your exercises" so it can be picked again.
+      if (!lib) {
+        const at = state.custom.findIndex(n => keyOf(n) === k);
+        const old = everywhere ? state.custom.findIndex(n => keyOf(n) === oldK) : -1;
+        if (at >= 0) state.custom[at] = name;
+        else if (old >= 0) state.custom[old] = name;
+        else state.custom.unshift(name);
+      }
+      if (everywhere && oldK !== k) state.custom = state.custom.filter(n => keyOf(n) !== oldK);
+
+      save();
+      renderCards();
+      toast(`Renamed to ${name}`, "Undo", () => {
+        before.forEach(([x, n, t]) => { x.name = n; x.type = t; });
+        state.custom = custom;
+        save();
+        renderCards();
+      });
+    }
+
     function clearDay() {
       const day = view;
       const items = itemsOf(day);
@@ -2509,12 +2763,13 @@
         const mine = all.filter(e => e.custom);
         if (mine.length) groups.push({ title: "Your exercises", items: mine, removable: true });
         Object.keys(TYPES).forEach(t => {
-          const items = all.filter(e => !e.custom && e.type === t);
+          const items = all.filter(e => !e.custom && e.type === t).sort((a, b) => a.name.localeCompare(b.name));
           if (items.length) groups.push({ title: TYPES[t].label, items });
         });
         return groups;
       }
-      const tokens = qq.split(" ");
+      const stem = t => t.length > 2 ? t.replace(/ies$/, "y").replace(/(es|ed|s|d)$/, "") : t;
+      const tokens = qq.split(" ").map(stem);
       const scored = [];
       all.forEach((e, i) => {
         const hay = e.k + " " + (e.custom ? "custom" : TYPES[e.type].label.toLowerCase());
@@ -2716,7 +2971,10 @@
     });
     customName.addEventListener("input", checkName);
     $("customCancel").addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });  // tap outside
+    [dlg, exDlg, renameDlg].forEach(d => d.addEventListener("click", e => {
+      const r = d.getBoundingClientRect();
+      if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+    }));
     $("customForm").addEventListener("submit", () => choose({ create: true, name: customName.value }));
 
     // ---- Dashboard: heaviest set, total reps and number of sets per workout, for each exercise ----
