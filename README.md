@@ -51,9 +51,10 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 ### Features
 
 - **Week view:** a Monday–Sunday strip shows which days have a workout. Tap a day to see that day's exercises and weights, and use ‹ › to move between weeks. Days that haven't come yet can't be picked.
-- **Exercise search:** a dropdown suggests about 85 common exercises, grouped by equipment (barbell, dumbbell, machine, cable or bodyweight) and listed A–Z. Search finds them however you type them, such as "pull ups" or "bicep curl".
-- **Custom exercises:** tap **+ Custom** and type any name. It's saved to your list for next time.
-- **Edit, move or remove:** tap **⋯** on an exercise to edit its name, move it up or down the list, or remove it. A new name can apply to that day only, or to every day you logged the exercise, which keeps its history together.
+- **Exercise search:** a dropdown suggests about 95 common exercises, grouped by equipment or kind (barbell, EZ bar, dumbbell, kettlebell, plate, machine, leg machine, cable, band, pull-up bar, bodyweight and core) and listed A–Z. Search finds them however you type them, such as "pull ups" or "bicep curl".
+- **Custom exercises:** tap **+ Custom**, type any name and pick an icon. It's saved to your list for next time.
+- **Minimized exercises:** each exercise shows as one short row with its icon, name, sets so far and best set, with ▲ or ▼ against last time. Tap it to open it and log sets. One exercise is open at a time, so the page stays short.
+- **Edit, move or remove:** tap **⋯** on an exercise to edit its name or icon, move it up or down the list, or remove it. A new name can apply to that day only, or to every day you logged the exercise, which keeps its history together. An icon applies everywhere you did that exercise.
 - **Set-by-set logging:** set the weight and reps, then tap **Log set**. Each set gets its own row, which you can tap to edit or delete.
 - **Progress per set:** each set is shown next to the same set from last time, with ▲ when you beat it and ▼ when you did less.
 - **Notes:** add a note to any exercise, such as how it felt or your machine settings. Notes are saved with that day and included when you copy it.
@@ -62,13 +63,13 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 - **Repeat last workout:** an empty day offers to copy the exercises from the same weekday last time, such as last Monday.
 - **Copy as text:** copy one day's workout, or the whole week, to paste into notes or a message.
 - Light and dark theme button. It follows your phone's setting until you choose one.
-- Undo after renaming or removing an exercise, deleting a set or clearing a workout.
+- Undo after renaming, changing the icon of or removing an exercise, deleting a set or clearing a workout.
 
 ### How to use
 
 1. Open the page on your phone. It starts on today.
 2. Tap **Add exercise…** and pick from the list, or tap **+ Custom** and type your own.
-3. Set the weight with **+ / −** (or tap the number to type it) and set the reps.
+3. Tap an exercise to open it. Set the weight with **+ / −** (or tap the number to type it) and set the reps.
 4. Tap **Log set** after each set.
 5. Tap **Add note** under an exercise to write something down, or tap **⋯** to rename it or change its place in the list.
 6. To look back, tap a day in the week strip, or use ‹ to go to an earlier week.
@@ -88,7 +89,7 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 ## Customizing
 
 - **Counter:** all counter labels and survey questions are near the top of the `<script>` section in `index.html`, in the `SECTIONS` list. Edit the text there to rename, add, or remove counters.
-- **RepRise:** the exercises the dropdown suggests are near the top of the `<script>` section in `workout.html`, in the `LIBRARY` list. Each entry has a `name` and a `type` (`barbell`, `dumbbell`, `machine`, `cable` or `bodyweight`), which sets its icon. To change how far back the dashboard goes, edit `DASH_MONTHS` in the same file.
+- **RepRise:** the exercises the dropdown suggests are near the top of the `<script>` section in `workout.html`, in the `LIBRARY` list. Each entry has a `name` and a `type` (`barbell`, `ezbar`, `dumbbell`, `kettlebell`, `plate`, `machine`, `legmachine`, `cable`, `band`, `pullup`, `bodyweight` or `core`), which sets its icon and its group in the list. To change how far back the dashboard goes, edit `DASH_MONTHS` in the same file.
 
 ## Notes
 

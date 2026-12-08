@@ -644,24 +644,96 @@
     .head {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 4px;
       margin-bottom: 12px;
+    }
+
+    /* Minimized: just the icon, name and a one-line summary. Tap to open. */
+    .card:not(.open) {
+      padding-block: 12px;
+    }
+
+    .card:not(.open) .head {
+      margin-bottom: 0;
     }
 
     .title {
       flex: 1;
       min-width: 0;
+      margin: 0;
+      font: inherit;
     }
 
-    .title h3 {
-      margin: 0;
+    .toggle {
+      width: 100%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      text-align: left;
+    }
+
+    .ttext {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nm {
+      display: block;
       font-size: 18px;
       font-weight: 600;
       line-height: 1.2;
       overflow-wrap: anywhere;
     }
 
+    .sum {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sum .nw {
+      white-space: nowrap;
+    }
+
+    .sum .tr {
+      display: inline-block;
+      margin-left: 4px;
+      vertical-align: -2px;
+    }
+
+    .card.open .sum,
+    .card:not(.open) .prev {
+      display: none;
+    }
+
+    .toggle>.chev {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .card.open .toggle>.chev {
+      transform: rotate(180deg);
+    }
+
+    .vh {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     .prev {
+      display: block;
       margin: 3px 0 0;
       font-size: 13px;
       color: var(--muted);
@@ -1073,7 +1145,9 @@
     /* ---------- Custom exercise dialog ---------- */
     .dlg {
       width: min(420px, calc(100% - 24px));
-      margin: 12vh auto auto;
+      max-height: calc(100% - max(16px, 8vh) - 16px);
+      overflow: auto;
+      margin: max(16px, 8vh) auto auto;
       padding: 20px;
       border: 1px solid var(--line);
       border-radius: 20px;
@@ -1139,6 +1213,65 @@
     .btn:disabled {
       opacity: 0.4;
       cursor: default;
+    }
+
+    /* Icon picker */
+    .dlg .ilabel {
+      margin: 16px 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .ilabel span {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .ipick {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 6px;
+    }
+
+    .dlg .ipick label {
+      position: relative;
+      display: block;
+      margin: 0;
+    }
+
+    .dlg .ipick input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+    }
+
+    .ipick span {
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .ipick svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .ipick input:checked+span {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .ipick input:focus-visible+span {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
     }
 
     .dlg .chk {
@@ -1830,7 +1963,7 @@
       <button class="btn danger" id="clear" type="button">Clear this workout</button>
     </div>
 
-    <p class="credit">Developed by Imran · Version 2.5</p>
+    <p class="credit">Developed by Imran · Version 2.6</p>
   </main>
 
   <main id="dashView" hidden>
@@ -1865,6 +1998,8 @@
       <label for="customName">Name</label>
       <input id="customName" type="text" maxlength="60" placeholder="e.g. Zercher Squat" autocomplete="off"
         autocapitalize="words" enterkeyhint="done">
+      <div class="ilabel" id="customIconLabel">Icon · <span id="customIconName"></span></div>
+      <div class="ipick" id="customIcon" role="radiogroup" aria-labelledby="customIconLabel"></div>
       <p>It’s saved to your list, so you can pick it again next time.</p>
       <div class="btns">
         <button class="btn" id="customCancel" type="button">Cancel</button>
@@ -1887,11 +2022,12 @@
 
   <dialog class="dlg" id="renameDlg" aria-labelledby="renameTitle">
     <form method="dialog" id="renameForm">
-      <h2 id="renameTitle">Edit name</h2>
+      <h2 id="renameTitle">Edit exercise</h2>
       <label for="renameName">Name</label>
       <input id="renameName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="done">
       <label class="chk" id="renameAllRow"><input type="checkbox" id="renameAll"><span id="renameAllText"></span></label>
-      <p id="renameHint">Tick this to fix a name everywhere. Leave it off to change only this day.</p>
+      <div class="ilabel" id="renameIconLabel">Icon · <span id="renameIconName"></span></div>
+      <div class="ipick" id="renameIcon" role="radiogroup" aria-labelledby="renameIconLabel"></div>
       <div class="btns">
         <button class="btn" id="renameCancel" type="button">Cancel</button>
         <button class="btn primary" id="renameSave" type="submit">Save</button>
@@ -1925,8 +2061,10 @@
       { name: "Good Morning", type: "barbell" },
       { name: "T-Bar Row", type: "barbell" },
       { name: "Upright Row", type: "barbell" },
-      { name: "Preacher Curl", type: "barbell" },
-      { name: "Skull Crusher", type: "barbell" },
+
+      { name: "Preacher Curl", type: "ezbar" },
+      { name: "Skull Crusher", type: "ezbar" },
+      { name: "EZ-Bar Curl", type: "ezbar" },
 
       { name: "Dumbbell Bench Press", type: "dumbbell" },
       { name: "Incline Dumbbell Press", type: "dumbbell" },
@@ -1951,11 +2089,14 @@
       { name: "Shrug", type: "dumbbell" },
       { name: "Step-up", type: "dumbbell" },
 
-      { name: "Leg Press", type: "machine" },
-      { name: "Hack Squat", type: "machine" },
-      { name: "Leg Extension", type: "machine" },
-      { name: "Leg Curl", type: "machine" },
-      { name: "Calf Raise", type: "machine" },
+      { name: "Kettlebell Swing", type: "kettlebell" },
+      { name: "Kettlebell Goblet Squat", type: "kettlebell" },
+      { name: "Kettlebell Deadlift", type: "kettlebell" },
+      { name: "Turkish Get-up", type: "kettlebell" },
+
+      { name: "Plate Front Raise", type: "plate" },
+      { name: "Plate Pinch", type: "plate" },
+
       { name: "Chest Press Machine", type: "machine" },
       { name: "Shoulder Press Machine", type: "machine" },
       { name: "Pec Deck", type: "machine" },
@@ -1966,9 +2107,15 @@
       { name: "Triceps Press", type: "machine" },
       { name: "Triceps Extension", type: "machine" },
       { name: "Assisted Pull-up", type: "machine" },
-      { name: "Seated Calf Raise", type: "machine" },
-      { name: "Hip Abduction", type: "machine" },
-      { name: "Hip Adduction", type: "machine" },
+
+      { name: "Leg Press", type: "legmachine" },
+      { name: "Hack Squat", type: "legmachine" },
+      { name: "Leg Extension", type: "legmachine" },
+      { name: "Leg Curl", type: "legmachine" },
+      { name: "Calf Raise", type: "legmachine" },
+      { name: "Seated Calf Raise", type: "legmachine" },
+      { name: "Hip Abduction", type: "legmachine" },
+      { name: "Hip Adduction", type: "legmachine" },
 
       { name: "Lat Pulldown", type: "cable" },
       { name: "Seated Cable Row", type: "cable" },
@@ -1976,27 +2123,33 @@
       { name: "Triceps Pushdown", type: "cable" },
       { name: "Face Pull", type: "cable" },
       { name: "Cable Lateral Raise", type: "cable" },
-      { name: "Cable Crunch", type: "cable" },
       { name: "Close-Grip Pulldown", type: "cable" },
       { name: "Straight-Arm Pulldown", type: "cable" },
       { name: "Cable Curl", type: "cable" },
       { name: "Glute Kickback", type: "cable" },
       { name: "Woodchopper", type: "cable" },
 
-      { name: "Pull-up", type: "bodyweight" },
-      { name: "Chin-up", type: "bodyweight" },
+      { name: "Band Pull-Apart", type: "band" },
+      { name: "Band Lateral Walk", type: "band" },
+      { name: "Banded Glute Bridge", type: "band" },
+
+      { name: "Pull-up", type: "pullup" },
+      { name: "Chin-up", type: "pullup" },
+      { name: "Bodyweight Pull-up", type: "pullup" },
+
       { name: "Push-up", type: "bodyweight" },
       { name: "Dip", type: "bodyweight" },
-      { name: "Hanging Leg Raise", type: "bodyweight" },
-      { name: "Sit-up", type: "bodyweight" },
-      { name: "Bodyweight Pull-up", type: "bodyweight" },
-      { name: "Incline Crunch", type: "bodyweight" },
-      { name: "Crunch", type: "bodyweight" },
-      { name: "Lying Leg Raise", type: "bodyweight" },
       { name: "45° Back Extension", type: "bodyweight" },
-      { name: "Plank", type: "bodyweight" },
-      { name: "Russian Twist", type: "bodyweight" },
-      { name: "Ab Wheel Rollout", type: "bodyweight" }
+
+      { name: "Cable Crunch", type: "core" },
+      { name: "Hanging Leg Raise", type: "core" },
+      { name: "Sit-up", type: "core" },
+      { name: "Incline Crunch", type: "core" },
+      { name: "Crunch", type: "core" },
+      { name: "Lying Leg Raise", type: "core" },
+      { name: "Plank", type: "core" },
+      { name: "Russian Twist", type: "core" },
+      { name: "Ab Wheel Rollout", type: "core" }
     ];
 
     // ---- Icons (simple line drawings, 24×24) ----
@@ -2006,6 +2159,13 @@
       machine: '<path d="M12 2.5v6M9 2.5h6"/><rect x="5" y="8.5" width="14" height="3.5" rx="1"/><rect x="5" y="13.5" width="14" height="3.5" rx="1"/><rect x="5" y="18.5" width="14" height="3" rx="1"/>',
       cable: '<circle cx="12" cy="5.5" r="3"/><path d="M12 8.5v6M7.5 14.5h9M8.5 14.5V16a3.5 3.5 0 0 0 7 0v-1.5"/>',
       bodyweight: '<circle cx="12" cy="4.5" r="2"/><path d="M5 9.5 12 8l7 1.5M12 8v6.5M8.5 21l3.5-6.5 3.5 6.5"/>',
+      ezbar: '<path d="M2 12h3M19 12h3"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M8 12c.8 0 1.2-2.2 2-2.2s1.2 2.2 2 2.2 1.2-2.2 2-2.2 1.2 2.2 2 2.2"/>',
+      kettlebell: '<path d="M9 9.9V7.5a3 3 0 0 1 6 0v2.4"/><path d="M7.4 19a6 6 0 1 1 9.2 0z"/>',
+      plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M8.6 6.6a6.4 6.4 0 0 1 6.8 0M8.6 17.4a6.4 6.4 0 0 0 6.8 0"/>',
+      legmachine: '<path d="M5 3.5v11h7l5-4.5"/><circle cx="18.7" cy="8.6" r="2"/><path d="M5 14.5v6M11 14.5v6M3.5 20.5h9"/>',
+      band: '<rect x="2.5" y="7.5" width="3" height="9" rx="1.5"/><rect x="18.5" y="7.5" width="3" height="9" rx="1.5"/><path d="M5.5 12c2.2-3.2 4.3 3.2 6.5 0s4.3-3.2 6.5 0"/>',
+      pullup: '<path d="M3 3.5h18"/><path d="M6.5 3.5 10 10.5h4l3.5-7"/><circle cx="12" cy="6.9" r="1.4"/><path d="M12 10.5V16m-2 5 2-5 2 5"/>',
+      core: '<rect x="6.8" y="3.5" width="4.4" height="4.7" rx="1.5"/><rect x="12.8" y="3.5" width="4.4" height="4.7" rx="1.5"/><rect x="6.8" y="9.7" width="4.4" height="4.6" rx="1.5"/><rect x="12.8" y="9.7" width="4.4" height="4.6" rx="1.5"/><rect x="6.8" y="15.8" width="4.4" height="4.7" rx="1.5"/><rect x="12.8" y="15.8" width="4.4" height="4.7" rx="1.5"/>',
       custom: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       minus: '<path d="M5 12h14"/>',
@@ -2028,23 +2188,39 @@
     };
     const svg = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
+    // Equipment and exercise kinds: each has an icon and a group in the exercise list.
     const TYPES = {
       barbell: { label: "Barbell", icon: P.barbell },
+      ezbar: { label: "EZ bar", icon: P.ezbar },
       dumbbell: { label: "Dumbbell", icon: P.dumbbell },
+      kettlebell: { label: "Kettlebell", icon: P.kettlebell },
+      plate: { label: "Plate", icon: P.plate },
       machine: { label: "Machine", icon: P.machine },
+      legmachine: { label: "Leg machine", icon: P.legmachine },
       cable: { label: "Cable", icon: P.cable },
+      band: { label: "Band", icon: P.band },
+      pullup: { label: "Pull-up bar", icon: P.pullup },
       bodyweight: { label: "Bodyweight", icon: P.bodyweight },
-      custom: { label: "Custom", icon: P.custom }
+      core: { label: "Core", icon: P.core },
+      custom: { label: "Other", icon: P.custom }
     };
+    const isType = t => typeof t === "string" && Object.prototype.hasOwnProperty.call(TYPES, t);
 
     // Pick an icon for a name the user typed themselves.
     function guessType(name) {
       const n = name.toLowerCase();
+      if (/kettlebell|\bkb\b/.test(n)) return "kettlebell";
+      if (/\bez\b|ez-?bar|skull/.test(n)) return "ezbar";
       if (/dumbbell|\bdb\b/.test(n)) return "dumbbell";
       if (/barbell|\bbb\b/.test(n)) return "barbell";
+      if (/\bbands?\b|banded|resistance/.test(n)) return "band";
+      if (/\bplates?\b(?!.?loaded)/.test(n)) return "plate";
+      if (/leg (press|extension|curl)|calf|hack squat|abduct|adduct/.test(n)) return "legmachine";
       if (/cable|pulldown|pushdown/.test(n)) return "cable";
-      if (/machine|smith|leg press/.test(n)) return "machine";
-      if (/push-?up|pull-?up|chin-?up|\bdips?\b|bodyweight|sit-?up|crunch|plank/.test(n)) return "bodyweight";
+      if (/machine|smith|assisted|loaded/.test(n)) return "machine";
+      if (/pull-?ups?\b|chin-?ups?\b/.test(n)) return "pullup";
+      if (/crunch|sit-?ups?\b|plank|\babs?\b|leg raise|russian twist|ab wheel/.test(n)) return "core";
+      if (/push-?ups?\b|\bdips?\b|bodyweight|lunge|burpee/.test(n)) return "bodyweight";
       return "custom";
     }
 
@@ -2104,7 +2280,7 @@
     let prevCache = new Map();        // exercise id → the same exercise from an earlier day
 
     function blank() {
-      return { unit: "lb", cmp: "last", days: {}, custom: [] };
+      return { unit: "lb", cmp: "last", days: {}, custom: [], icons: Object.create(null) };
     }
     function cleanSet(s) {
       return { kg: num(s && s.kg, MAX.weight), reps: Math.round(num(s && s.reps, MAX.reps)) };
@@ -2114,7 +2290,7 @@
       return {
         id: typeof it.id === "string" ? it.id : uid(),
         name: norm(it.name),
-        type: TYPES[it.type] ? it.type : guessType(it.name),
+        type: isType(it.type) ? it.type : guessType(it.name),
         unit: it.unit === "kg" ? "kg" : "lb",
         sets: Array.isArray(it.sets) ? it.sets.slice(0, MAX.sets).map(cleanSet) : [],
         draft: cleanSet(it.draft || { reps: 10 }),
@@ -2130,6 +2306,10 @@
           if (saved.cmp === "first") s.cmp = "first";   // what the dashboard compares with
           if (Array.isArray(saved.custom)) {
             s.custom = saved.custom.filter(n => typeof n === "string" && norm(n)).map(norm);
+          }
+          // Icons picked for an exercise, by name.
+          if (saved.icons && typeof saved.icons === "object") {
+            Object.keys(saved.icons).forEach(k => { if (isType(saved.icons[k])) s.icons[k] = saved.icons[k]; });
           }
           if (saved.days && typeof saved.days === "object") {
             Object.keys(saved.days).forEach(d => {
@@ -2152,6 +2332,18 @@
     const weekDays = () => { const s = weekStart(view); return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(s, i)); };
     // The days with a workout in the week being shown. Anything saved on a future day waits until that day comes.
     const weekWorkouts = () => weekDays().filter(d => d <= today && itemsOf(d).length);
+
+    // An exercise's icon: the one picked for it, else the exercise list's, else the one it was saved with.
+    // So exercises logged before the newer icons existed show them too.
+    const LIB_TYPE = new Map(LIBRARY.map(e => [keyOf(e.name), e.type]));
+    function typeOf(name, saved) {
+      const k = keyOf(name);
+      return isType(state.icons[k]) ? state.icons[k] : LIB_TYPE.get(k) || (isType(saved) ? saved : "custom");
+    }
+    function setIcon(name, t) {
+      const k = keyOf(name);
+      if (LIB_TYPE.get(k) === t) delete state.icons[k]; else state.icons[k] = t;
+    }
 
     // The most recent earlier day that has logged sets for this exercise.
     function findPrev(name, before) {
@@ -2240,15 +2432,20 @@
         </div>`;
     }
 
+    let bodyIds = 0;
     function buildCard(it) {
       const el = document.createElement("article");
       el.className = "card";
       el.innerHTML = `
         <div class="head">
-          <span class="ico">${svg(TYPES[it.type].icon)}</span>
-          <div class="title"><h3></h3><p class="prev"></p></div>
+          <h3 class="title"><button type="button" class="toggle" aria-expanded="false">
+            <span class="ico">${svg(TYPES[typeOf(it.name, it.type)].icon)}</span>
+            <span class="ttext"><span class="nm"></span><span class="sum"></span><span class="prev"></span></span>
+            ${svg(P.chev, "chev")}
+          </button></h3>
           <button type="button" class="iconbtn more" aria-haspopup="dialog">${svg(P.more)}</button>
         </div>
+        <div class="body" hidden>
         <div class="sets"></div>
         <div class="editor">
           <div class="flabel">
@@ -2266,10 +2463,15 @@
         <div class="note">
           <button type="button" class="notebtn">${svg(P.note)}<span>Add note</span></button>
           <label class="notebox"><span>Note</span><textarea rows="1" maxlength="${MAX.note}" placeholder="How it felt, machine settings, form cues…"></textarea></label>
+        </div>
         </div>`;
 
       // Names are user text, so they only ever go in via textContent / attributes.
-      el.querySelector("h3").textContent = it.name;
+      el.querySelector(".nm").textContent = it.name;
+      const body = el.querySelector(".body");
+      body.id = "card-body-" + (++bodyIds);
+      el.querySelector(".toggle").setAttribute("aria-controls", body.id);
+      el.querySelector(".toggle").addEventListener("click", () => toggleOpen(it));
       el.querySelector(".more").setAttribute("aria-label", `Edit, move or remove ${it.name}`);
       el.querySelector(".seg").setAttribute("aria-label", `Weight unit for ${it.name}`);
 
@@ -2320,7 +2522,32 @@
       ta.style.height = "auto";
       ta.style.height = ta.scrollHeight + 2 + "px";
     }
-    const fitNotes = () => cardsEl.querySelectorAll(".notebox:not([hidden]) textarea").forEach(fitNote);
+    const fitNotes = () => cardsEl.querySelectorAll(".card.open .notebox:not([hidden]) textarea").forEach(fitNote);
+
+    // ---- One card open at a time; the others are minimized ----
+    let openId = null;                // stays the same across days, since every exercise has its own id
+    function showOpen(el, open) {
+      el.classList.toggle("open", open);
+      el.querySelector(".toggle").setAttribute("aria-expanded", String(open));
+      el.querySelector(".body").hidden = !open;
+      if (open) el.querySelectorAll(".notebox:not([hidden]) textarea").forEach(fitNote);
+    }
+    function toggleOpen(it) {
+      const was = openId;
+      openId = was === it.id ? null : it.id;
+      if (was && editing.has(was)) {        // leave set editing when a card closes
+        editing.delete(was);
+        const w = itemsOf(view).find(x => x.id === was);
+        if (w) updateCard(w);
+      }
+      cardEls.forEach((el, id) => showOpen(el, id === openId));
+      if (!openId) return;
+      // Closing the card above can move this one out of sight, so bring it back.
+      const el = cardEls.get(openId), r = el.getBoundingClientRect();
+      if (r.top < header.offsetHeight || r.bottom > innerHeight - document.querySelector(".tabs").offsetHeight) {
+        el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+      }
+    }
 
     function fitWidth(inp) {
       inp.style.width = (Math.max(1, inp.value.length) + 0.6) + "ch";
@@ -2399,6 +2626,23 @@
         prevLine = `Last time ${fmtDay(prev.d, SHORT)} · best ${setText(best, it.unit)}`;
       }
       el.querySelector(".prev").textContent = prevLine;
+
+      // The minimized card's summary: sets so far and the best one, or what to beat.
+      const sum = el.querySelector(".sum");
+      const prevBest = prev && prev.sets.reduce((a, s) => score(s) > score(a) ? s : a);
+      if (it.sets.length) {
+        const best = it.sets.reduce((a, s) => score(s) > score(a) ? s : a);
+        const tr = trend(best, prevBest);
+        // The best set and its ▲/▼ stay together on one line.
+        const nw = document.createElement("span");
+        nw.className = "nw";
+        nw.textContent = `best ${setText(best, it.unit)}`;
+        if (tr) nw.insertAdjacentHTML("beforeend", svg(tr > 0 ? P.up : P.down, "tr " + (tr > 0 ? "up" : "down")) +
+          `<span class="vh"> ${tr > 0 ? "better" : "lower"} than last time</span>`);
+        sum.replaceChildren(`${plural(it.sets.length, "set")} · `, nw);
+      } else {
+        sum.textContent = prevBest ? `No sets yet · last time ${setText(prevBest, it.unit)}` : "No sets yet";
+      }
       renderSets(it, el.querySelector(".sets"));
 
       if (bump && inputs[bump]) {
@@ -2417,6 +2661,7 @@
         cardsEl.appendChild(el);
         cardEls.set(it.id, el);
         updateCard(it);
+        showOpen(el, it.id === openId);
       });
       fitNotes();
       renderMeta();
@@ -2565,6 +2810,7 @@
       const prev = findPrev(name, view);
       const it = newItem(name, type, prev ? prev.unit : state.unit, prev && prev.sets[0]);
       ensureDay(view).push(it);
+      openId = it.id;
       save();
       renderCards();
       const el = cardEls.get(it.id);
@@ -2577,8 +2823,9 @@
     function repeatWorkout() {
       if (!repeatSrc) return;
       const src = itemsOf(repeatSrc.d);
-      const list = ensureDay(view);
+      const list = ensureDay(view), first = list.length;
       src.forEach(s => list.push(newItem(s.name, s.type, s.unit, s.sets[0] || s.draft)));
+      openId = list[first].id;
       save();
       renderCards();
       toast(`Added ${plural(src.length, "exercise")} from ${fmtDay(repeatSrc.d, { month: "short", day: "numeric" })}`);
@@ -2606,7 +2853,7 @@
     // ---- Exercise menu: edit name, move up or down, remove ----
     const exDlg = $("exDlg");
     let exItem = null;
-    $("exRename").innerHTML = `${svg(P.note)}<span>Edit name</span>`;
+    $("exRename").innerHTML = `${svg(P.note)}<span>Edit name and icon</span>`;
     $("exUp").innerHTML = `${svg(P.moveUp)}<span>Move up</span>`;
     $("exDown").innerHTML = `${svg(P.moveDown)}<span>Move down</span>`;
     $("exRemove").innerHTML = `${svg(P.x)}<span>Remove exercise</span>`;
@@ -2645,45 +2892,49 @@
       el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "nearest" });
     }
 
-    // ---- Edit name: this day only, or every day it was logged ----
-    const renameDlg = $("renameDlg"), renameName = $("renameName");
-    let renaming = null;
+    // ---- Edit name and icon. A new name: this day only, or every day it was logged. ----
+    const renameDlg = $("renameDlg"), renameName = $("renameName"), renameIcon = makePicker("renameIcon");
+    let renaming = null, renameFrom = "custom";
 
     function openRename(it) {
       renaming = it;
       const k = keyOf(it.name);
       const others = Object.keys(state.days).filter(d => d !== view && state.days[d].some(x => keyOf(x.name) === k)).length;
       renameName.value = it.name;
+      renameFrom = typeOf(it.name, it.type);
+      renameIcon.set(renameFrom);
+      renameIcon.touched = false;
       $("renameSave").disabled = false;
       $("renameAll").checked = false;
-      $("renameAllRow").hidden = $("renameHint").hidden = !others;
+      $("renameAllRow").hidden = !others;
       $("renameAllText").textContent = `Also rename it on ${plural(others, "other day")}`;
       renameDlg.showModal();
       renameName.focus();
       renameName.select();
     }
-    renameName.addEventListener("input", () => { $("renameSave").disabled = !norm(renameName.value); });
+    renameName.addEventListener("input", () => {
+      $("renameSave").disabled = !norm(renameName.value);
+      if (!renameIcon.touched) renameIcon.set(iconForName(renameName.value, renameFrom));
+    });
     $("renameCancel").addEventListener("click", () => renameDlg.close());
     $("renameForm").addEventListener("submit", () => {
-      if (renaming) renameItem(renaming, renameName.value, $("renameAll").checked);
+      if (renaming) renameItem(renaming, renameName.value, $("renameAll").checked, renameIcon.get());
     });
 
-    function renameItem(it, raw, everywhere) {
+    function renameItem(it, raw, everywhere, icon) {
       let name = norm(raw);
       if (!name) return;
       const k = keyOf(name), oldK = keyOf(it.name);
-      // A listed exercise keeps its usual spelling and icon. Otherwise use the icon it was logged with before, or a guess.
       const lib = LIBRARY.find(e => keyOf(e.name) === k);
-      const logged = Object.keys(state.days).sort().reverse()
-        .map(d => state.days[d].find(x => x !== it && keyOf(x.name) === k)).find(Boolean);
-      const guess = guessType(name);
-      if (lib) name = lib.name;
-      const type = lib ? lib.type : logged ? logged.type : guess !== "custom" ? guess : it.type;
+      if (lib) name = lib.name;              // a listed exercise keeps its usual spelling
 
       const targets = everywhere ? Object.values(state.days).flat().filter(x => keyOf(x.name) === oldK) : [it];
-      if (targets.every(x => x.name === name && x.type === type)) return;
+      const renamed = targets.some(x => x.name !== name);
+      if (!renamed && icon === typeOf(it.name, it.type)) return;
       const before = targets.map(x => [x, x.name, x.type]), custom = state.custom.slice();
-      targets.forEach(x => { x.name = name; x.type = type; });
+      const icons = Object.assign(Object.create(null), state.icons);
+      targets.forEach(x => { x.name = name; x.type = icon; });
+      setIcon(name, icon);                   // the icon goes with the name, on every day
 
       // Keep the new name in "Your exercises" so it can be picked again.
       if (!lib) {
@@ -2697,9 +2948,10 @@
 
       save();
       renderCards();
-      toast(`Renamed to ${name}`, "Undo", () => {
+      toast(renamed ? `Renamed to ${name}` : "Icon changed", "Undo", () => {
         before.forEach(([x, n, t]) => { x.name = n; x.type = t; });
         state.custom = custom;
+        state.icons = icons;
         save();
         renderCards();
       });
@@ -2728,14 +2980,15 @@
 
     function entries() {
       const seen = new Set(), out = [];
-      const push = (name, type, custom) => {
+      // type: the icon shown; group: where a listed exercise sits in the list.
+      const push = (name, type, custom, group) => {
         const k = keyOf(name);
         if (seen.has(k)) return;
         seen.add(k);
-        out.push({ name, type, custom, k });
+        out.push({ name, type, custom, k, group });
       };
-      state.custom.forEach(n => push(n, guessType(n), true));
-      LIBRARY.forEach(e => push(e.name, TYPES[e.type] ? e.type : "custom", false));
+      state.custom.forEach(n => push(n, typeOf(n, guessType(n)), true));
+      LIBRARY.forEach(e => push(e.name, typeOf(e.name, e.type), false, e.type));
       return out;
     }
 
@@ -2763,7 +3016,7 @@
         const mine = all.filter(e => e.custom);
         if (mine.length) groups.push({ title: "Your exercises", items: mine, removable: true });
         Object.keys(TYPES).forEach(t => {
-          const items = all.filter(e => !e.custom && e.type === t).sort((a, b) => a.name.localeCompare(b.name));
+          const items = all.filter(e => !e.custom && e.group === t).sort((a, b) => a.name.localeCompare(b.name));
           if (items.length) groups.push({ title: TYPES[t].label, items });
         });
         return groups;
@@ -2772,7 +3025,7 @@
       const tokens = qq.split(" ").map(stem);
       const scored = [];
       all.forEach((e, i) => {
-        const hay = e.k + " " + (e.custom ? "custom" : TYPES[e.type].label.toLowerCase());
+        const hay = e.k + " " + (e.custom ? "custom" : TYPES[e.group].label.toLowerCase());
         if (!tokens.every(t => hay.includes(t))) return;
         const rank = e.k.startsWith(qq) ? 0 : e.k.split(/[\s-]+/).some(w => w.startsWith(tokens[0])) ? 1 : 2;
         scored.push({ e, rank, i });
@@ -2897,6 +3150,10 @@
           state.custom.unshift(name);
           type = guessType(name);
         }
+        if (e.icon && e.icon !== type) {   // picked in the Custom dialog
+          setIcon(name, e.icon);
+          type = e.icon;
+        }
       }
       q.value = "";
       clearq.hidden = true;
@@ -2959,23 +3216,52 @@
     scrim.addEventListener("click", () => { closeList(); q.blur(); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", sizeList);
 
+    // ---- Icon picker: a row of icons to choose from ----
+    function makePicker(id) {
+      const box = $(id), out = $(id + "Name");
+      box.innerHTML = Object.keys(TYPES).map(t => `<label title="${TYPES[t].label}"><input type="radio" name="${id}" value="${t}"
+        aria-label="${TYPES[t].label}"><span>${svg(TYPES[t].icon)}</span></label>`).join("");
+      const p = {
+        touched: false,               // once an icon is tapped, typing a name no longer changes it
+        get: () => box.querySelector("input:checked").value,
+        set(t) {
+          box.querySelector(`input[value="${t}"]`).checked = true;
+          out.textContent = TYPES[t].label;
+        }
+      };
+      box.addEventListener("change", () => { p.touched = true; out.textContent = TYPES[p.get()].label; });
+      return p;
+    }
+    // The icon a typed name would get: a known exercise's, else a guess from the name.
+    function iconForName(raw, fallback) {
+      const known = entries().find(x => x.k === keyOf(norm(raw)));
+      if (known) return known.type;
+      const g = guessType(raw);
+      return g !== "custom" ? g : fallback;
+    }
+
     // ---- Custom exercise dialog ----
-    const dlg = $("customDlg"), customName = $("customName");
+    const dlg = $("customDlg"), customName = $("customName"), customIcon = makePicker("customIcon");
     const checkName = () => { $("customAdd").disabled = !norm(customName.value); };
     $("customBtn").innerHTML = `${svg(P.plus)}<span>Custom</span>`;
     $("customBtn").addEventListener("click", () => {
       customName.value = "";
       checkName();
+      customIcon.set("custom");
+      customIcon.touched = false;
       dlg.showModal();
       customName.focus();
     });
-    customName.addEventListener("input", checkName);
+    customName.addEventListener("input", () => {
+      checkName();
+      if (!customIcon.touched) customIcon.set(iconForName(customName.value, "custom"));
+    });
     $("customCancel").addEventListener("click", () => dlg.close());
     [dlg, exDlg, renameDlg].forEach(d => d.addEventListener("click", e => {
       const r = d.getBoundingClientRect();
       if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
     }));
-    $("customForm").addEventListener("submit", () => choose({ create: true, name: customName.value }));
+    $("customForm").addEventListener("submit", () => choose({ create: true, name: customName.value, icon: customIcon.get() }));
 
     // ---- Dashboard: heaviest set, total reps and number of sets per workout, for each exercise ----
     const DASH_MONTHS = 2;            // how far back the dashboard goes; older workouts stay saved
@@ -3007,7 +3293,7 @@
           const k = keyOf(it.name);
           if (!map.has(k)) map.set(k, { k, points: [] });
           const h = map.get(k);
-          h.name = it.name; h.type = it.type; h.unit = it.unit;   // from the latest workout
+          h.name = it.name; h.type = typeOf(it.name, it.type); h.unit = it.unit;   // from the latest workout
           const last = h.points[h.points.length - 1];
           if (last && last.d === d) {
             last.sets += sets.length;
