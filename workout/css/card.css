@@ -1,0 +1,525 @@
+/* RepRise · Exercise cards: the minimized row, logged sets, the weight and reps editor, and notes. */
+
+/* ---------- Exercise card ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  margin-bottom: 12px;
+  scroll-margin-top: calc(var(--hh, 130px) + 12px);
+  scroll-margin-bottom: calc(var(--tabs-h) + 16px);
+}
+
+.card.new {
+  animation: flash 1s ease-out;
+}
+
+@keyframes flash {
+  from {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px var(--surface-2);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+/* Minimized: just the icon, name and a one-line summary. Tap to open. */
+.card:not(.open) {
+  padding-block: 12px;
+}
+
+.card:not(.open) .head {
+  margin-bottom: 0;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
+.toggle {
+  width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  text-align: left;
+}
+
+.ttext {
+  flex: 1;
+  min-width: 0;
+}
+
+.nm {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.sum {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sum .nw {
+  white-space: nowrap;
+}
+
+.sum .tr {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: -2px;
+}
+
+.card.open .sum,
+.card:not(.open) .prev {
+  display: none;
+}
+
+.toggle>.chev {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.card.open .toggle>.chev {
+  transform: rotate(180deg);
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.prev {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.prev:empty {
+  display: none;
+}
+
+.more {
+  margin: -6px -6px 0 0;
+  align-self: flex-start;
+}
+
+.more svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Logged sets table */
+.sets {
+  margin: 0 -6px 12px;
+}
+
+.srow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  border-radius: 12px;
+}
+
+.sgrid {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0 0 6px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.sets.has-prev .sgrid {
+  grid-template-columns: 30px minmax(0, 0.85fr) minmax(0, 1.25fr);
+}
+
+button.sgrid {
+  border-radius: 12px;
+}
+
+.shead .sgrid {
+  min-height: 24px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.ghost .sn {
+  background: transparent;
+  border: 1.5px dashed var(--muted);
+  color: var(--muted);
+}
+
+.sp {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv small {
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ghost .sv {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tr {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.tr.up {
+  color: var(--ink);
+}
+
+.tr.down {
+  color: var(--muted);
+}
+
+.srow.sel {
+  background: var(--surface-2);
+}
+
+.srow.new {
+  animation: rowin 0.4s ease-out;
+}
+
+@keyframes rowin {
+  from {
+    background: var(--surface-2);
+    opacity: 0.3;
+    transform: translateY(-4px);
+  }
+}
+
+.sdel {
+  width: 36px;
+  height: 36px;
+}
+
+.sdel svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Editor: weight + reps for the next set (or the set being edited) */
+.sets:not([hidden])+.editor {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.flabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.editing .elabel {
+  color: var(--ink);
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.seg button {
+  min-width: 46px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper.big {
+  grid-template-columns: 58px minmax(0, 1fr) 58px;
+}
+
+.step {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.big .step {
+  height: 58px;
+  border-radius: 15px;
+}
+
+.step svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+
+.big .step svg {
+  width: 24px;
+  height: 24px;
+}
+
+.step:active,
+.log:active {
+  transform: scale(0.95);
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+
+.val {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.val input {
+  max-width: 100%;
+  min-width: 1.6ch;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: center;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.big .val input {
+  font-size: 42px;
+}
+
+.val input:focus {
+  background: var(--surface-2);
+}
+
+.val .u {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.log {
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.log svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6;
+}
+
+.log.done {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.log:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.bump {
+  animation: bump 0.18s ease-out;
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* ---------- Notes ---------- */
+.note {
+  margin-top: 12px;
+}
+
+.notebtn {
+  height: 44px;
+  margin: 0 0 -8px -8px;
+  padding: 0 12px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.notebtn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.notebox {
+  display: block;
+  padding-top: 6px;
+}
+
+.notebox span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.notebox textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  resize: none;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.4;
+  outline: none;
+}
+
+.notebox textarea:focus {
+  border-color: var(--ink);
+}
+
+.notebox textarea::placeholder {
+  color: var(--muted);
+}

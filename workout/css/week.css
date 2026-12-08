@@ -1,0 +1,200 @@
+/* RepRise · Week strip (Mon–Sun) and the empty-day screen. */
+
+/* ---------- Week strip ---------- */
+.week {
+  margin-bottom: 14px;
+}
+
+.week-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.week-top .iconbtn {
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+}
+
+.week-label {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.week-label strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.week-label span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.week-label span span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.todayb {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.day .dn {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.day .dd {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.day .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.day.has .dot {
+  background: var(--ink);
+}
+
+.day.today {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+/* Days that haven't come yet */
+.day:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+
+.day:disabled span,
+.week-top .iconbtn:disabled svg {
+  opacity: 0.4;
+}
+
+.day:disabled,
+.week-top .iconbtn:disabled {
+  cursor: default;
+}
+
+.day[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.day[aria-pressed="true"] .dn {
+  color: var(--bg);
+}
+
+.day[aria-pressed="true"].has .dot {
+  background: var(--bg);
+}
+
+/* ---------- Empty day ---------- */
+.empty {
+  padding: 40px 20px 28px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.logo {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 18px;
+  display: block;
+}
+
+.empty h2 {
+  margin: 0 0 6px;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.empty p {
+  margin: 0 auto;
+  max-width: 30ch;
+}
+
+.repeat {
+  width: 100%;
+  max-width: 380px;
+  margin: 20px auto 0;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.repeat .ico {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.repeat .ico svg {
+  width: 20px;
+  height: 20px;
+}
+
+.repeat strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.repeat small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

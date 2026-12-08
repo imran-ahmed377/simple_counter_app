@@ -1,0 +1,77 @@
+/* RepRise · Adjustments for narrow screens. Keep this file last. */
+
+/* ---------- Small phones ---------- */
+@media (max-width: 359px) {
+  .stepper {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: 4px;
+  }
+
+  .val input {
+    font-size: 28px;
+  }
+
+  .pair {
+    gap: 10px;
+  }
+
+  .days {
+    gap: 4px;
+  }
+
+  .day .dn {
+    font-size: 11px;
+  }
+
+  .sv {
+    font-size: 19px;
+  }
+
+  .log {
+    font-size: 14px;
+  }
+
+  .customb {
+    padding: 0 11px 0 9px;
+    gap: 4px;
+  }
+
+  .ex-row {
+    gap: 10px;
+  }
+
+  .spark {
+    display: none;
+  }
+
+  .stats {
+    gap: 6px;
+  }
+
+  .stats button {
+    padding: 9px 8px;
+  }
+
+  .stats .v {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bump,
+  .card.new,
+  .srow.new {
+    animation: none;
+  }
+
+  .toast,
+  .ex-row>.chev {
+    transition: none;
+  }
+
+  .step:active,
+  .log:active {
+    transform: none;
+  }
+}
