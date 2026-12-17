@@ -1,15 +1,16 @@
 # Simple Counter App
 
-Two mobile-friendly web pages for tracking things on your phone. Each page saves its data in your browser, with no sign-up, no server and no tracking.
+Three mobile-friendly web pages for tracking things on your phone. Each page saves its data in your browser, with no sign-up, no server and no tracking.
 
 | Page | Link | What it's for |
 |---|---|---|
 | **Wearables Demo Counter** | https://imran-ahmed377.github.io/simple_counter_app/ | Counting customer engagements, demos and sales during a retail shift |
 | **RepRise** | https://imran-ahmed377.github.io/simple_counter_app/workout.html | Logging gym workouts set by set, and seeing your weight, reps and sets go up |
+| **To-Do List** | https://imran-ahmed377.github.io/simple_counter_app/to_do_list.html | Keeping a simple list of tasks and ticking them off |
 
-The two pages save their data separately, so using one never changes the other.
+Each page saves its data separately, so using one never changes the others.
 
-Tip: add either page to your home screen so it opens like an app.
+Tip: add any page to your home screen so it opens like an app.
 - **iPhone (Safari):** Share → Add to Home Screen
 - **Android (Chrome):** ⋮ menu → Add to Home screen
 
@@ -77,20 +78,41 @@ A workout log for the gym. Add exercises, log each set's weight and reps, compar
 
 ---
 
+## To-Do List
+
+**Link:** https://imran-ahmed377.github.io/simple_counter_app/to_do_list.html (file: `to_do_list.html`)
+
+A simple to-do list with emoji and a dark mode.
+
+### Features
+
+- Add a task with **Add** or Enter. New tasks go to the top.
+- **Emoji suggestions:** type a word such as "coffee", "gym" or "call" and matching emoji appear under the box. Tap one to add it. Tap 😀 to pick from the full list.
+- Tick a task to move it to **Done**. Untick it to bring it back to the top of the list.
+- **Reorder:** drag ≡ to move a task, or drag it into Done to finish it. Works with a mouse or a finger. With the keyboard, focus ≡ and use the up and down arrow keys.
+- **Rename:** tap ✏️ (or double-click the task). Enter saves, Esc cancels. Tap the list name to rename the list.
+- **Delete:** tap 🗑️. **Undo** appears for a few seconds.
+- Everything saves automatically in your browser.
+- Light and dark theme button. It follows your device's setting until you choose one.
+
+---
+
 ## Deploying with GitHub Pages
 
-1. Put `index.html`, `workout.html`, the `workout` folder and the `icons` folder in the root of this repository.
+1. Put `index.html`, `workout.html`, `to_do_list.html`, the `workout` folder and the `icons` folder in the root of this repository.
 2. Go to **Settings → Pages**.
 3. Under **Branch**, select `main` and `/ (root)`, then click **Save**.
 4. After a minute or two, the pages are live at:
    - `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/` (counter)
    - `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/workout.html` (RepRise)
+   - `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/to_do_list.html` (To-Do List)
 
 ## Files
 
 ```
 index.html            Wearables Demo Counter (one file)
 workout.html          RepRise: the page itself
+to_do_list.html       To-Do List (one file)
 workout/
   css/                RepRise styles, one file per part of the page
     base.css            colours (light and dark), page basics
@@ -125,8 +147,8 @@ The scripts share one scope and run in the order `workout.html` lists them, so e
 
 ## Notes
 
-- Both pages store data in your browser's local storage, so use the same phone and browser each time.
-- Clearing your browser data erases saved counts and workouts.
+- All pages store data in your browser's local storage, so use the same phone and browser each time.
+- Clearing your browser data erases saved counts, workouts and tasks.
 
 ## License
 

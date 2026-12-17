@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2250%22>📝</text></svg>"
+        type="image/svg+xml" />
+    <title>Modern To-Do List with Emoji & Dark Mode</title>
+    <script>
+        // Set the theme before the page paints, so it never flashes the wrong colours.
+        // A saved choice wins; otherwise follow the device setting.
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("todoList.theme"); } catch (e) { }
+            if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.dataset.theme = t;
+        })();
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg-color: #f9f9f9;
+            --text-color: #333;
+            --muted: #5c5c5c;
+            --card-bg: #ffe6cc;
+            --done-bg: #ddd;
+            --done-text: #5c5c5c;
+            --accent: #ff6a00;
+            --border: #ccc;
+            --input-bg: #fff;
+            --popup-bg: #fff;
+            --hover-bg: rgba(0, 0, 0, 0.08);
+            --toggle-bg: #000;
+            --toggle-text: #fff;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg-color: #1e1e1e;
+            --text-color: #f1f1f1;
+            --muted: #b5b5b5;
+            --card-bg: #af5409;
+            --done-bg: #444;
+            --done-text: #bdbdbd;
+            --accent: #ff8a2c;
+            --border: #555;
+            --input-bg: #2a2a2a;
+            --popup-bg: #333;
+            --hover-bg: rgba(255, 255, 255, 0.12);
+            --toggle-bg: #fff;
+            --toggle-text: #000;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1rem 1rem 5rem;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            body {
+                padding: 2rem 2rem 5rem;
+            }
+        }
+
+        button {
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ---------- Header ---------- */
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .theme-toggle {
+            border: none;
+            border-radius: 5px;
+            padding: 0.5rem 1rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background-color: var(--toggle-bg);
+            color: var(--toggle-text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            margin: 0.75rem 0 1.25rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            text-align: center;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .title-input {
+            width: 100%;
+            padding: 0.25rem 0.5rem;
+            font: inherit;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            border: none;
+            border-bottom: 2px solid var(--accent);
+            background: transparent;
+            color: inherit;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            min-width: 36px;
+            min-height: 36px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-color);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            background: var(--hover-bg);
+        }
+
+        /* ---------- Add a task ---------- */
+
+        .add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            min-width: 0;
+            padding: 0.8rem 3rem 0.8rem 0.8rem;
+            /* the right padding leaves room for the emoji button */
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .emoji-button {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .add-btn {
+            padding: 0.8rem;
+            font-size: 1rem;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .popup {
+            position: absolute;
+            top: calc(100% + 4px);
+            z-index: 20;
+            background: var(--popup-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .emoji-suggestions {
+            left: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            max-width: 100%;
+            padding: 4px;
+        }
+
+        .emoji-picker {
+            right: 0;
+            width: min(300px, 100%);
+            max-height: 260px;
+            overflow-y: auto;
+            padding: 4px 8px 8px;
+        }
+
+        .emoji-group-label {
+            margin: 6px 4px 2px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .emoji-grid {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .emoji-option {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .emoji-option:hover {
+            transform: scale(1.2);
+        }
+
+        /* ---------- Lists ---------- */
+
+        .list-section {
+            margin-top: 1.5rem;
+        }
+
+        .done-section {
+            margin-top: 2rem;
+        }
+
+        .list-section h2 {
+            margin: 0 0 0.75rem;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .empty {
+            margin: 0;
+            padding: 0.9rem 1rem;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 10px;
+            padding: 0.4rem 0.4rem 0.4rem 0.25rem;
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .todo-item.done {
+            background-color: var(--done-bg);
+            color: var(--done-text);
+        }
+
+        .todo-item.done .task-text {
+            text-decoration: line-through;
+        }
+
+        .todo-item.dragging {
+            position: relative;
+            z-index: 5;
+            opacity: 0.9;
+            transform: scale(1.02);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .drag-handle {
+            font-size: 1.3rem;
+            color: inherit;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .is-dragging,
+        .is-dragging * {
+            cursor: grabbing !important;
+            user-select: none;
+        }
+
+        .task-check {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin: 0 6px 0 2px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .task-text {
+            flex: 1;
+            min-width: 0;
+            padding: 0.35rem 0;
+            overflow-wrap: anywhere;
+        }
+
+        .rename-input {
+            flex: 1;
+            min-width: 0;
+            padding: 0.3rem 0.4rem;
+            font: inherit;
+            border: none;
+            border-bottom: 2px solid var(--accent);
+            background: transparent;
+            color: inherit;
+        }
+
+        .todo-actions {
+            display: flex;
+            flex-shrink: 0;
+            gap: 2px;
+        }
+
+        .todo-actions .icon-btn {
+            color: inherit;
+        }
+
+        /* ---------- Toast ---------- */
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1rem;
+            z-index: 30;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: max-content;
+            max-width: calc(100% - 2rem);
+            padding: 0.5rem 0.5rem 0.5rem 1rem;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: #2b2b2b;
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast-text {
+            overflow-wrap: anywhere;
+        }
+
+        .toast button {
+            flex-shrink: 0;
+            padding: 0.4rem 0.6rem;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: #ff8a2c;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <button type="button" class="theme-toggle" id="themeToggle">🌙 Dark mode</button>
+        </div>
+
+        <div class="title-row">
+            <h1 id="title">📝 To-Do List</h1>
+            <input type="text" id="titleInput" class="title-input" maxlength="60" aria-label="List name" hidden />
+            <button type="button" class="icon-btn" id="renameTitleBtn" aria-label="Rename list"
+                title="Rename list">✏️</button>
+        </div>
+
+        <form class="add-form" id="addForm" autocomplete="off">
+            <label for="todoInput" class="visually-hidden">New task</label>
+            <div class="input-wrapper" id="inputWrapper">
+                <input type="text" id="todoInput" placeholder="Type a task..." maxlength="200" />
+                <button type="button" class="icon-btn emoji-button" id="emojiButton" aria-label="Insert emoji"
+                    title="Insert emoji" aria-expanded="false" aria-controls="emojiPicker">😀</button>
+                <div class="popup emoji-suggestions" id="emojiSuggestions" role="group" aria-label="Suggested emoji"
+                    hidden></div>
+                <div class="popup emoji-picker" id="emojiPicker" role="group" aria-label="Emoji" hidden></div>
+            </div>
+            <button type="submit" class="add-btn">Add</button>
+        </form>
+
+        <section class="list-section" id="todoSection" aria-labelledby="todoHeading">
+            <h2 id="todoHeading" class="visually-hidden">To do</h2>
+            <ul class="task-list" id="todoList"></ul>
+            <p class="empty" id="todoEmpty">No tasks yet. Add one above.</p>
+        </section>
+
+        <section class="list-section done-section" id="doneSection" aria-labelledby="doneHeading">
+            <h2 id="doneHeading">✅ Done</h2>
+            <ul class="task-list" id="doneList"></ul>
+            <p class="empty" id="doneEmpty">Tick a task, or drag it here, to mark it done.</p>
+        </section>
+
+        <p id="moveHelp" class="visually-hidden">Drag to move. With the keyboard, use the up and down arrow keys.</p>
+    </div>
+
+    <div class="toast" id="toast" hidden>
+        <span class="toast-text" id="toastText"></span>
+        <button type="button" id="toastUndo">Undo</button>
+    </div>
+    <div class="visually-hidden" id="announcer" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // These keys start with "todoList." because the other pages on this site share
+            // the same browser storage.
+            const STORE_KEY = "todoList.v1";
+            const THEME_KEY = "todoList.theme";
+            // Keys used by the first version of this page; read once, then removed.
+            const OLD_KEYS = ["todos", "doneTodos", "listTitle"];
+            const DEFAULT_TITLE = "📝 To-Do List";
+
+            // Suggestions while typing: [emoji, words that suggest it].
+            // A word matches when it starts with what was typed (2+ letters).
+            const EMOJI_KEYWORDS = [
+                ["✅", "check done complete yes"],
+                ["⭐", "star important favorite"],
+                ["🔥", "fire urgent hot"],
+                ["💡", "idea think"],
+                ["📌", "pin important"],
+                ["📅", "calendar date schedule meeting appointment"],
+                ["⏰", "alarm reminder wake"],
+                ["⏳", "hourglass wait deadline"],
+                ["🕰️", "clock time"],
+                ["📞", "call phone ring"],
+                ["📧", "email mail inbox"],
+                ["📦", "package parcel delivery post"],
+                ["💼", "work job office business"],
+                ["💻", "code computer laptop"],
+                ["📚", "book read study library"],
+                ["✏️", "pencil write homework"],
+                ["🖊️", "pen sign"],
+                ["📝", "note memo list"],
+                ["📋", "clipboard plan"],
+                ["📄", "file document paper"],
+                ["📎", "paperclip attach"],
+                ["✂️", "scissors cut craft"],
+                ["🖌️", "brush paint"],
+                ["🛒", "shopping cart groceries buy store"],
+                ["👜", "shopping bag handbag"],
+                ["👛", "purse wallet"],
+                ["💳", "card pay bill bank"],
+                ["💰", "money cash budget savings"],
+                ["🎁", "gift present"],
+                ["🎂", "birthday cake"],
+                ["🥳", "party celebrate birthday"],
+                ["🎉", "party celebrate"],
+                ["🎆", "firework celebrate"],
+                ["💥", "explosion boom"],
+                ["🏠", "home house"],
+                ["🧹", "clean sweep tidy chores"],
+                ["🧺", "laundry wash clothes"],
+                ["🍕", "food pizza dinner"],
+                ["🍳", "cook breakfast eggs"],
+                ["☕", "coffee tea break"],
+                ["💊", "medicine pills pharmacy"],
+                ["💄", "lipstick makeup"],
+                ["💇", "haircut hair salon barber"],
+                ["😊", "happy smile"],
+                ["😢", "sad cry"],
+                ["😍", "love heart eyes"],
+                ["❤️", "love heart"],
+                ["😴", "sleep tired nap bed"],
+                ["👍", "thumbs up yes good"],
+                ["👎", "thumbs down no bad"],
+                ["👏", "clap applause"],
+                ["🙏", "pray please thanks"],
+                ["👋", "wave hello bye"],
+                ["🤝", "handshake deal agree"],
+                ["✋", "high five hand stop"],
+                ["✌️", "victory peace"],
+                ["🙋", "raise hand question volunteer"],
+                ["👀", "eyes look watch review"],
+                ["👑", "crown king queen"],
+                ["🏋️", "gym workout weights lift exercise"],
+                ["🏃", "run jog exercise"],
+                ["🚶", "walk"],
+                ["🚴", "cycle bike ride"],
+                ["🏊", "swim pool"],
+                ["🥾", "hike boots"],
+                ["⛷️", "ski skier snow"],
+                ["🏂", "snowboard snow"],
+                ["💃", "dance dancer"],
+                ["🎤", "sing singer microphone karaoke"],
+                ["🎶", "music song playlist"],
+                ["📸", "camera photo picture"],
+                ["🏆", "trophy win award goal"],
+                ["⚽", "soccer football ball"],
+                ["🏀", "basketball ball"],
+                ["✈️", "airplane flight travel trip plane"],
+                ["🚗", "car drive"],
+                ["🚢", "ship boat cruise"],
+                ["🌍", "globe world travel earth"],
+                ["🔧", "fix repair tool wrench"],
+                ["🌱", "plant garden water grow"],
+                ["🐶", "dog walk pet vet"],
+                ["🐱", "cat pet"],
+                ["🐻", "bear"],
+                ["🦁", "lion"],
+                ["🦄", "unicorn"],
+                ["🐉", "dragon"],
+                ["👽", "alien"],
+                ["🤖", "robot"],
+                ["🧙‍♀️", "witch wizard magic"],
+                ["👻", "ghost halloween"],
+                ["🧛‍♂️", "vampire halloween"],
+                ["🎃", "pumpkin halloween"],
+                ["🎩", "top hat magic"],
+                ["☀️", "sun sunny morning"],
+                ["🌙", "moon night"],
+                ["🌈", "rainbow"],
+                ["❄️", "snow snowflake winter cold"],
+                ["☁️", "cloud cloudy"],
+                ["🌧️", "rain"],
+                ["☔", "umbrella rain"],
+                ["👮‍♂️", "police officer"],
+                ["👨‍🚒", "firefighter"],
+                ["👨‍🍳", "chef cook"],
+                ["👨‍⚕️", "doctor health checkup"],
+                ["👩‍🔬", "scientist science lab"],
+                ["👨‍🎨", "artist art paint"],
+                ["👩‍🏫", "teacher school class"],
+                ["👩‍🎓", "student school graduate exam"],
+            ].map(([emoji, words]) => [emoji, words.split(" ")]);
+
+            // The 😀 picker. Each emoji appears once, in the first group that lists it.
+            const EMOJI_GROUPS = [
+                ["Tasks", "✅ ⭐ 🔥 💡 📌 📅 ⏰ ⏳ 📞 📧 📦 🛒 💼 💻 📚 ✏️ 📝 🏠 🧹 🧺 💳 💰 💊 🎂 🎁 🎉 ✈️ 🚗 🐶 🐱 🌱 ☕ 🍕"],
+                ["Smileys", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😙 😚 😋 😜 🤪 😎 🤔 🤨 😐 😑 😶 😏 😒 🙄 😬 🥲 😭 😤 😠 😡 🤬 🥵 🥶 😱 😳 😓 😴 🤤 😵 🥴 🤯 💩 😺 😸 😹 😻 😼 🙀"],
+                ["Hands", "👍 👎 👏 🙌 👐 🤲 🤚 ✋ 👋 👊 ✊ 🤟 🤘 🤙 💪 🦵 👈 👉 👆 👇 ✌️ 👌 🙏 🤝"],
+                ["People", "🤷‍♂️ 🤷‍♀️ 🙆‍♂️ 🙆‍♀️ 🙅‍♂️ 🙅‍♀️ 💁‍♂️ 💁‍♀️ 💆‍♂️ 💆‍♀️ 💇‍♂️ 💇‍♀️ 🤦‍♂️ 🤦‍♀️ 👯‍♂️ 👯‍♀️ 🕵️‍♂️ 🕵️‍♀️ 👨‍⚖️ 👩‍⚖️ 👨‍🍳 👩‍🍳 👨‍🚀 👩‍🚀 👨‍🎨 👩‍🎨 👨‍🚒 👩‍🚒 👨‍🎓 👩‍🎓 👨‍⚕️ 👩‍⚕️ 👨‍🏫 👩‍🏫 👨‍🔬 👩‍🔬 👨‍💻 👩‍💻 👨‍🔧 👩‍🔧 👨‍🏭 👩‍🏭 👨‍🎤 👩‍🎤 🦸‍♂️ 🦸‍♀️ 🦹‍♂️ 🦹‍♀️ 🧙‍♂️ 🧙‍♀️ 🧛‍♂️ 🧛‍♀️ 🧚‍♂️ 🧚‍♀️ 🧝‍♂️ 🧝‍♀️ 🧞‍♂️ 🧞‍♀️ 🧟‍♂️ 🧟‍♀️"],
+                ["Sports", "🚶‍♂️ 🚶‍♀️ 🏃‍♂️ 🏃‍♀️ 🚴‍♂️ 🚴‍♀️ 🚵‍♂️ 🚵‍♀️ 🧗‍♂️ 🧗‍♀️ 🏇 🏌️‍♂️ 🏌️‍♀️ ⛷️ 🏂 🤺 🏄‍♂️ 🏄‍♀️ 🚣‍♂️ 🚣‍♀️ 🏊‍♂️ 🏊‍♀️ 🤽‍♂️ 🤽‍♀️ 🏋️‍♂️ 🏋️‍♀️ 🤼‍♂️ 🤼‍♀️ 🤸‍♂️ 🤸‍♀️ 🤾‍♂️ 🤾‍♀️ 🤹‍♂️ 🤹‍♀️ ⛹️‍♂️ ⛹️‍♀️"],
+                ["Games and music", "🎯 🎳 🎮 🕹️ 🎰 🎲 ♟️ 🎼 🎵 🎶 🎤 🎧 🎷 🎸 🎻 🎺 🥁 📯"],
+            ];
+
+            const $ = (id) => document.getElementById(id);
+            const els = {
+                themeToggle: $("themeToggle"),
+                title: $("title"),
+                titleInput: $("titleInput"),
+                renameTitleBtn: $("renameTitleBtn"),
+                form: $("addForm"),
+                inputWrapper: $("inputWrapper"),
+                input: $("todoInput"),
+                emojiButton: $("emojiButton"),
+                suggestions: $("emojiSuggestions"),
+                picker: $("emojiPicker"),
+                todoSection: $("todoSection"),
+                doneSection: $("doneSection"),
+                todoList: $("todoList"),
+                doneList: $("doneList"),
+                todoEmpty: $("todoEmpty"),
+                doneEmpty: $("doneEmpty"),
+                toast: $("toast"),
+                toastText: $("toastText"),
+                toastUndo: $("toastUndo"),
+                announcer: $("announcer"),
+            };
+
+            // One list of tasks. To-do tasks show in array order, then done tasks in array order.
+            let tasks = []; // [{ id, text, done }]
+            let listTitle = DEFAULT_TITLE;
+
+            // ---------- Saving ----------
+
+            function newId() {
+                return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            }
+
+            function readJSON(key) {
+                try {
+                    return JSON.parse(localStorage.getItem(key));
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // Keep only usable tasks, and give each one a unique id.
+            function cleanTasks(list) {
+                const seen = new Set();
+                return (Array.isArray(list) ? list : [])
+                    .filter((t) => t && typeof t.text === "string" && t.text.trim())
+                    .map((t) => {
+                        const id = typeof t.id === "string" && t.id && !seen.has(t.id) ? t.id : newId();
+                        seen.add(id);
+                        return { id, text: t.text.trim(), done: t.done === true };
+                    });
+            }
+
+            function readOldData() {
+                const todos = readJSON(OLD_KEYS[0]);
+                const doneTodos = readJSON(OLD_KEYS[1]);
+                let title = null;
+                try {
+                    title = localStorage.getItem(OLD_KEYS[2]);
+                } catch (e) { }
+                if (todos == null && doneTodos == null && title == null) return null;
+                const asTasks = (list, done) =>
+                    (Array.isArray(list) ? list : []).map((t) => ({ text: t && t.text, done }));
+                return { title, tasks: [...asTasks(todos, false), ...asTasks(doneTodos, true)] };
+            }
+
+            function loadData() {
+                let data = readJSON(STORE_KEY);
+                const old = data ? null : readOldData();
+                if (old) data = old;
+                tasks = cleanTasks(data && data.tasks);
+                listTitle = (data && typeof data.title === "string" && data.title.trim()) || DEFAULT_TITLE;
+                if (old && saveData()) {
+                    OLD_KEYS.forEach((key) => localStorage.removeItem(key));
+                }
+            }
+
+            function saveData() {
+                try {
+                    localStorage.setItem(STORE_KEY, JSON.stringify({ title: listTitle, tasks }));
+                    return true;
+                } catch (e) {
+                    showToast("Couldn't save. Your browser's storage may be full or turned off.");
+                    return false;
+                }
+            }
+
+            // ---------- Messages ----------
+
+            function short(text) {
+                const chars = Array.from(text);
+                return chars.length > 40 ? chars.slice(0, 39).join("") + "…" : text;
+            }
+
+            // Read out a message to screen readers.
+            function announce(message) {
+                els.announcer.textContent = "";
+                requestAnimationFrame(() => {
+                    els.announcer.textContent = message;
+                });
+            }
+
+            let toastTimer = 0;
+            let toastAction = null;
+
+            function showToast(message, undo) {
+                els.toastText.textContent = message;
+                els.toastUndo.hidden = !undo;
+                toastAction = undo || null;
+                els.toast.hidden = false;
+                announce(message);
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(hideToast, 6000);
+            }
+
+            function hideToast() {
+                clearTimeout(toastTimer);
+                if (els.toast.contains(document.activeElement)) els.input.focus({ preventScroll: true });
+                els.toast.hidden = true;
+                toastAction = null;
+            }
+
+            els.toastUndo.addEventListener("click", () => {
+                const undo = toastAction;
+                hideToast();
+                if (undo) undo();
+            });
+
+            // ---------- Theme ----------
+
+            function storedTheme() {
+                try {
+                    const t = localStorage.getItem(THEME_KEY);
+                    return t === "light" || t === "dark" ? t : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function applyTheme(theme) {
+                document.documentElement.dataset.theme = theme;
+                els.themeToggle.textContent = theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
+            }
+
+            els.themeToggle.addEventListener("click", () => {
+                const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+                applyTheme(next);
+                try {
+                    localStorage.setItem(THEME_KEY, next);
+                } catch (e) { }
+            });
+
+            // Follow the device setting until a theme has been chosen here.
+            const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+            if (darkQuery.addEventListener) {
+                darkQuery.addEventListener("change", (e) => {
+                    if (!storedTheme()) applyTheme(e.matches ? "dark" : "light");
+                });
+            }
+
+            // ---------- List name ----------
+
+            let titleCancelled = false;
+            let titleByKey = false;
+
+            function startTitleEdit() {
+                els.titleInput.value = listTitle;
+                els.title.hidden = true;
+                els.renameTitleBtn.hidden = true;
+                els.titleInput.hidden = false;
+                els.titleInput.focus();
+                els.titleInput.select();
+            }
+
+            els.title.addEventListener("click", startTitleEdit);
+            els.renameTitleBtn.addEventListener("click", startTitleEdit);
+
+            els.titleInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === "Escape") {
+                    e.preventDefault();
+                    titleCancelled = e.key === "Escape";
+                    titleByKey = true;
+                    els.titleInput.blur(); // the blur handler finishes the edit
+                }
+            });
+
+            els.titleInput.addEventListener("blur", () => {
+                if (els.titleInput.hidden) return;
+                const value = els.titleInput.value.trim() || DEFAULT_TITLE;
+                if (!titleCancelled && value !== listTitle) {
+                    listTitle = value;
+                    els.title.textContent = listTitle;
+                    saveData();
+                }
+                els.titleInput.hidden = true;
+                els.title.hidden = false;
+                els.renameTitleBtn.hidden = false;
+                if (titleByKey) els.renameTitleBtn.focus();
+                titleCancelled = titleByKey = false;
+            });
+
+            // ---------- Showing tasks ----------
+
+            const CONTROL_CLASSES = ["drag-handle", "task-check", "edit-btn", "delete-btn"];
+
+            function findIndex(id) {
+                return tasks.findIndex((t) => t.id === id);
+            }
+
+            function taskEl(id) {
+                return document.querySelector(`.todo-item[data-id="${CSS.escape(id)}"]`);
+            }
+
+            function idOf(el) {
+                return el.closest(".todo-item").dataset.id;
+            }
+
+            function focusControl(id, cls) {
+                const li = taskEl(id);
+                const el = li && li.querySelector("." + cls);
+                if (el) el.focus({ preventScroll: true });
+                return !!el;
+            }
+
+            // Which task button or checkbox has focus, so it can get focus back after a redraw.
+            function focusedControl() {
+                const el = document.activeElement;
+                const li = el && el.closest ? el.closest(".todo-item") : null;
+                const cls = li && CONTROL_CLASSES.find((c) => el.classList.contains(c));
+                return cls ? { id: li.dataset.id, cls } : null;
+            }
+
+            function makeButton(className, text, label, tooltip) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = className;
+                button.textContent = text;
+                button.title = tooltip;
+                button.setAttribute("aria-label", label);
+                return button;
+            }
+
+            function createTaskElement(task) {
+                const li = document.createElement("li");
+                li.className = "todo-item" + (task.done ? " done" : "");
+                li.dataset.id = task.id;
+
+                const handle = makeButton("icon-btn drag-handle", "≡", `Move “${task.text}”`,
+                    "Drag to move, or use the arrow keys");
+                handle.setAttribute("aria-describedby", "moveHelp");
+
+                const check = document.createElement("input");
+                check.type = "checkbox";
+                check.className = "task-check";
+                check.checked = task.done;
+                check.setAttribute("aria-label", task.text);
+
+                const text = document.createElement("span");
+                text.className = "task-text";
+                text.textContent = task.text;
+
+                const actions = document.createElement("div");
+                actions.className = "todo-actions";
+                actions.append(
+                    makeButton("icon-btn edit-btn", "✏️", `Rename “${task.text}”`, "Rename"),
+                    makeButton("icon-btn delete-btn", "🗑️", `Delete “${task.text}”`, "Delete")
+                );
+
+                li.append(handle, check, text, actions);
+                return li;
+            }
+
+            function updateEmptyStates() {
+                els.todoEmpty.hidden = els.todoList.children.length > 0;
+                els.doneEmpty.hidden = els.doneList.children.length > 0;
+            }
+
+            let rendering = false;
+
+            function renderTasks() {
+                // Clearing the lists can blur an open rename box, whose handler redraws again.
+                if (rendering) return;
+                rendering = true;
+                try {
+                    const focus = focusedControl();
+                    els.todoList.textContent = "";
+                    els.doneList.textContent = "";
+                    tasks.forEach((task) => {
+                        (task.done ? els.doneList : els.todoList).appendChild(createTaskElement(task));
+                    });
+                    updateEmptyStates();
+                    if (focus) focusControl(focus.id, focus.cls);
+                } finally {
+                    rendering = false;
+                }
+            }
+
+            // ---------- Changing tasks ----------
+
+            els.form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                hidePopups();
+                const text = els.input.value.trim();
+                if (text) {
+                    tasks.unshift({ id: newId(), text, done: false });
+                    saveData();
+                    renderTasks();
+                }
+                els.input.value = "";
+                els.input.focus();
+            });
+
+            function setDone(id, done) {
+                const i = findIndex(id);
+                if (i < 0) return;
+                const [task] = tasks.splice(i, 1);
+                task.done = done;
+                // Finished tasks go to the end of Done; reopened ones go to the top of the list.
+                if (done) tasks.push(task);
+                else tasks.unshift(task);
+                saveData();
+                renderTasks();
+                announce(done ? `“${short(task.text)}” moved to Done` : `“${short(task.text)}” moved back to the list`);
+            }
+
+            function deleteTask(id) {
+                const index = findIndex(id);
+                if (index < 0) return;
+                const task = tasks[index];
+                const focus = focusedControl();
+                // Where focus goes after the task is gone: the next task in the same list, else the one before.
+                const group = tasks.filter((t) => t.done === task.done);
+                const position = group.indexOf(task);
+                const neighbour = group[position + 1] || group[position - 1];
+
+                tasks.splice(index, 1);
+                saveData();
+                renderTasks();
+                if (focus && !(neighbour && focusControl(neighbour.id, "delete-btn"))) {
+                    els.input.focus({ preventScroll: true });
+                }
+
+                showToast(`Deleted “${short(task.text)}”`, () => {
+                    tasks.splice(Math.min(index, tasks.length), 0, task);
+                    saveData();
+                    renderTasks();
+                    announce(`Restored “${short(task.text)}”`);
+                });
+            }
+
+            function startRename(id) {
+                const li = taskEl(id);
+                const i = findIndex(id);
+                if (!li || i < 0 || li.querySelector(".rename-input")) return;
+                const task = tasks[i];
+
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "rename-input";
+                input.value = task.text;
+                input.maxLength = 200;
+                input.setAttribute("aria-label", "Task name");
+                li.querySelector(".task-text").replaceWith(input);
+                input.focus();
+                input.select();
+
+                let cancelled = false;
+                let byKey = false;
+
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === "Escape") {
+                        e.preventDefault();
+                        cancelled = e.key === "Escape";
+                        byKey = true;
+                        input.blur(); // the blur handler finishes the edit
+                    }
+                });
+
+                input.addEventListener("blur", () => {
+                    const value = input.value.trim();
+                    if (!cancelled && value && value !== task.text) {
+                        task.text = value;
+                        saveData();
+                    }
+                    renderTasks();
+                    if (byKey) focusControl(id, "edit-btn");
+                }, { once: true });
+            }
+
+            // Arrow keys on ≡ move a task up or down within its own list.
+            function moveByKey(id, step) {
+                const i = findIndex(id);
+                if (i < 0) return;
+                const task = tasks[i];
+                const group = tasks.filter((t) => t.done === task.done);
+                const position = group.indexOf(task);
+                const other = group[position + step];
+                if (!other) return;
+                const j = tasks.indexOf(other);
+                tasks[i] = other;
+                tasks[j] = task;
+                saveData();
+                renderTasks();
+                taskEl(id).scrollIntoView({ block: "nearest" });
+                announce(`“${short(task.text)}” is now ${position + step + 1} of ${group.length}`);
+            }
+
+            [els.todoList, els.doneList].forEach((list) => {
+                list.addEventListener("change", (e) => {
+                    if (e.target.classList.contains("task-check")) setDone(idOf(e.target), e.target.checked);
+                });
+                list.addEventListener("click", (e) => {
+                    const button = e.target.closest("button");
+                    if (!button) return;
+                    if (button.classList.contains("edit-btn")) startRename(idOf(button));
+                    else if (button.classList.contains("delete-btn")) deleteTask(idOf(button));
+                });
+                list.addEventListener("dblclick", (e) => {
+                    if (e.target.classList.contains("task-text")) startRename(idOf(e.target));
+                });
+                list.addEventListener("keydown", (e) => {
+                    const handle = e.target.closest(".drag-handle");
+                    if (handle && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+                        e.preventDefault();
+                        moveByKey(idOf(handle), e.key === "ArrowUp" ? -1 : 1);
+                    }
+                });
+                list.addEventListener("pointerdown", (e) => {
+                    const handle = e.target.closest(".drag-handle");
+                    if (handle) startDrag(e, handle);
+                });
+            });
+
+            // ---------- Dragging ----------
+            // Pointer events, so the same code works with a mouse, a finger or a pen.
+            // The task moves in the page while dragging; letting go saves the new order.
+
+            let drag = null;
+
+            function startDrag(e, handle) {
+                if (drag || e.button !== 0) return;
+                const id = idOf(handle);
+                // Finish an open rename first; that redraws the lists.
+                const active = document.activeElement;
+                if (active && active.classList.contains("rename-input")) active.blur();
+                const li = taskEl(id);
+                if (!li) return;
+                e.preventDefault();
+
+                drag = { id, li, pointerId: e.pointerId, y: e.clientY, frame: 0 };
+                li.classList.add("dragging");
+                document.body.classList.add("is-dragging");
+                document.addEventListener("pointermove", onDragMove);
+                document.addEventListener("pointerup", endDrag);
+                document.addEventListener("pointercancel", cancelDrag);
+                drag.frame = requestAnimationFrame(autoScroll);
+            }
+
+            function onDragMove(e) {
+                if (!drag || e.pointerId !== drag.pointerId) return;
+                e.preventDefault();
+                drag.y = e.clientY;
+                placeDragged();
+            }
+
+            // The list under the pointer. Between the two lists, stay in the current one.
+            function listAt(y) {
+                for (const [section, list] of [[els.todoSection, els.todoList], [els.doneSection, els.doneList]]) {
+                    const r = section.getBoundingClientRect();
+                    if (y >= r.top && y <= r.bottom) return list;
+                }
+                return drag.li.parentNode;
+            }
+
+            function placeDragged() {
+                const list = listAt(drag.y);
+                const before = [...list.children].find((el) => {
+                    if (el === drag.li) return false;
+                    const r = el.getBoundingClientRect();
+                    return drag.y < r.top + r.height / 2;
+                }) || null;
+                if (drag.li.parentNode !== list || drag.li.nextElementSibling !== before) {
+                    list.insertBefore(drag.li, before);
+                    drag.li.classList.toggle("done", list === els.doneList);
+                    drag.li.querySelector(".task-check").checked = list === els.doneList;
+                    updateEmptyStates();
+                }
+            }
+
+            // Scroll the page while the pointer is held near the top or bottom edge.
+            function autoScroll() {
+                if (!drag) return;
+                const edge = 70;
+                const y = drag.y;
+                const bottom = window.innerHeight - edge;
+                const speed = y < edge ? -(edge - y) : y > bottom ? y - bottom : 0;
+                if (speed) {
+                    window.scrollBy(0, Math.sign(speed) * Math.ceil(Math.abs(speed) / 5));
+                    placeDragged();
+                }
+                drag.frame = requestAnimationFrame(autoScroll);
+            }
+
+            function finishDrag(e, keep) {
+                if (!drag || e.pointerId !== drag.pointerId) return;
+                const { id, li, frame } = drag;
+                drag = null;
+                cancelAnimationFrame(frame);
+                document.removeEventListener("pointermove", onDragMove);
+                document.removeEventListener("pointerup", endDrag);
+                document.removeEventListener("pointercancel", cancelDrag);
+                document.body.classList.remove("is-dragging");
+                li.classList.remove("dragging");
+
+                if (!keep) {
+                    renderTasks(); // put everything back
+                    return;
+                }
+
+                // Read the new order, and which list each task is in, from the page.
+                const byId = new Map(tasks.map((t) => [t.id, t]));
+                const moved = byId.get(id);
+                const wasDone = moved.done;
+                const pick = (list, done) => [...list.children].map((el) => {
+                    const task = byId.get(el.dataset.id);
+                    task.done = done;
+                    return task;
+                });
+                const next = [...pick(els.todoList, false), ...pick(els.doneList, true)];
+                const changed = moved.done !== wasDone || next.some((task, i) => task !== tasks[i]);
+                tasks = next;
+                if (changed) saveData();
+                renderTasks();
+                if (moved.done !== wasDone) {
+                    announce(moved.done ? `“${short(moved.text)}” moved to Done` : `“${short(moved.text)}” moved back to the list`);
+                }
+            }
+
+            const endDrag = (e) => finishDrag(e, true);
+            const cancelDrag = (e) => finishDrag(e, false);
+
+            // ---------- Emoji ----------
+
+            function hidePopups() {
+                els.suggestions.hidden = true;
+                closePicker();
+            }
+
+            // The word being typed at the end of the box, as plain lowercase letters.
+            function lastWord(value) {
+                if (/\s$/.test(value)) return "";
+                const words = value.split(/\s+/);
+                return words[words.length - 1].toLowerCase().replace(/[^a-z]/g, "");
+            }
+
+            function makeEmojiButton(emoji) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "emoji-option";
+                button.textContent = emoji;
+                return button;
+            }
+
+            function showSuggestions() {
+                const query = lastWord(els.input.value);
+                els.suggestions.textContent = "";
+                const found = [];
+                if (query.length >= 2) {
+                    for (const [emoji, words] of EMOJI_KEYWORDS) {
+                        if (found.length === 8) break;
+                        if (!found.includes(emoji) && words.some((w) => w.startsWith(query))) found.push(emoji);
+                    }
+                }
+                found.forEach((emoji) => els.suggestions.appendChild(makeEmojiButton(emoji)));
+                els.suggestions.hidden = found.length === 0;
+                if (found.length) closePicker();
+            }
+
+            // A suggestion goes after the word it was suggested for.
+            els.suggestions.addEventListener("click", (e) => {
+                const button = e.target.closest(".emoji-option");
+                if (!button) return;
+                els.input.value = els.input.value.replace(/\s+$/, "") + " " + button.textContent + " ";
+                const end = els.input.value.length;
+                els.input.focus();
+                els.input.setSelectionRange(end, end);
+                els.suggestions.hidden = true;
+            });
+
+            els.input.addEventListener("input", showSuggestions);
+
+            let pickerBuilt = false;
+
+            function buildPicker() {
+                const seen = new Set();
+                EMOJI_GROUPS.forEach(([name, emojis]) => {
+                    const list = emojis.split(" ").filter((emoji) => emoji && !seen.has(emoji));
+                    if (!list.length) return;
+                    list.forEach((emoji) => seen.add(emoji));
+                    const label = document.createElement("div");
+                    label.className = "emoji-group-label";
+                    label.textContent = name;
+                    label.setAttribute("aria-hidden", "true");
+                    const grid = document.createElement("div");
+                    grid.className = "emoji-grid";
+                    grid.setAttribute("role", "group");
+                    grid.setAttribute("aria-label", name);
+                    list.forEach((emoji) => grid.appendChild(makeEmojiButton(emoji)));
+                    els.picker.append(label, grid);
+                });
+                pickerBuilt = true;
+            }
+
+            function openPicker() {
+                if (!pickerBuilt) buildPicker();
+                els.suggestions.hidden = true;
+                els.picker.hidden = false;
+                els.emojiButton.setAttribute("aria-expanded", "true");
+            }
+
+            function closePicker() {
+                els.picker.hidden = true;
+                els.emojiButton.setAttribute("aria-expanded", "false");
+            }
+
+            els.emojiButton.addEventListener("click", () => {
+                if (els.picker.hidden) openPicker();
+                else closePicker();
+            });
+
+            // A picked emoji goes where the cursor was in the box.
+            els.picker.addEventListener("click", (e) => {
+                const button = e.target.closest(".emoji-option");
+                if (!button) return;
+                const input = els.input;
+                const emoji = button.textContent;
+                const start = input.selectionStart ?? input.value.length;
+                const end = input.selectionEnd ?? start;
+                input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+                const caret = start + emoji.length;
+                input.focus();
+                input.setSelectionRange(caret, caret);
+                closePicker();
+            });
+
+            // Close the emoji popups on a tap elsewhere or on Escape.
+            document.addEventListener("pointerdown", (e) => {
+                if (!els.inputWrapper.contains(e.target)) hidePopups();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key !== "Escape" || (els.picker.hidden && els.suggestions.hidden)) return;
+                const focusWasIn = els.picker.contains(document.activeElement) ? els.emojiButton
+                    : els.suggestions.contains(document.activeElement) ? els.input : null;
+                hidePopups();
+                if (focusWasIn) focusWasIn.focus();
+            });
+
+            // ---------- Start ----------
+
+            applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+            loadData();
+            els.title.textContent = listTitle;
+            renderTasks();
+        })();
+    </script>
+</body>
+
+</html>
